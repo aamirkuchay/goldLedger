@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('dashboard')}"></header>
+
+<main class="container">
+    <div class="welcome">
+        <h1>Welcome back, <span th:text="${username}">user</span></h1>
+        <p>Choose a section to manage.</p>
+    </div>
+
+    <div class="tiles">
+
+        <!-- SHOPS TILE -->
+        <a th:href="@{/shop/view}" class="tile tile-shop">
+            <div class="tile-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/>
+                    <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-6h4v6"/>
+                </svg>
+            </div>
+            <div class="tile-body">
+                <h2>Shops</h2>
+                <p>View, add, edit and delete shops with their address and phone.</p>
+            </div>
+            <div class="tile-foot">
+                <span class="tile-count" th:text="${shopCount} + ' total'">0 total</span>
+                <span class="tile-go">Open &rarr;</span>
+            </div>
+        </a>
+
+        <!-- LEDGER TILE -->
+        <a th:href="@{/ledger}" class="tile tile-ledger">
+            <div class="tile-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4V4z"/><path d="M8 9h8M8 13h8M8 17h4"/>
+                </svg>
+            </div>
+            <div class="tile-body">
+                <h2>Ledger</h2>
+                <p>Record sales and payments per shop. Inventory updates automatically.</p>
+            </div>
+            <div class="tile-foot">
+                <span class="tile-count" th:text="${entryCount} + ' entries'">0 entries</span>
+                <span class="tile-go">Open &rarr;</span>
+            </div>
+        </a>
+
+        <!-- PRODUCT (inventory) TILE -->
+        <a th:href="@{/product/view}" class="tile tile-product">
+            <div class="tile-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>
+                </svg>
+            </div>
+            <div class="tile-body">
+                <h2>Inventory</h2>
+                <p>Manage gold items (1, 2, 4, 8, 10 gram, coin, pasa) and their stock.</p>
+            </div>
+            <div class="tile-foot">
+                <span class="tile-count" th:text="${productCount} + ' items'">0 items</span>
+                <span class="tile-go">Open &rarr;</span>
+            </div>
+        </a>
+
+        <!-- USERS TILE (admin) -->
+        <a th:if="${admin}" th:href="@{/user/view}" class="tile tile-user">
+            <div class="tile-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>
+                    <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3A6.5 6.5 0 0 1 21.5 20"/>
+                </svg>
+            </div>
+            <div class="tile-body">
+                <h2>Users</h2>
+                <p>See every registered user with their role and account status.</p>
+            </div>
+            <div class="tile-foot">
+                <span class="tile-count" th:text="${userCount} + ' registered'">0 registered</span>
+                <span class="tile-go">Open &rarr;</span>
+            </div>
+        </a>
+
+        <!-- USERS TILE (locked for non-admin) -->
+        <div th:unless="${admin}" class="tile tile-user locked">
+            <div class="tile-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+                </svg>
+            </div>
+            <div class="tile-body">
+                <h2>Users</h2>
+                <p>Only administrators can view the user list.</p>
+            </div>
+            <div class="tile-foot"><span class="tile-count">Admin only</span></div>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title>Dashboard - Azhar Ledger</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body>-->
+<!--<header th:replace="~{layout/nav :: nav('dashboard')}"></header>-->
+
+<!--<main class="container">-->
+<!--    <div class="welcome">-->
+<!--        <h1>Welcome back, <span th:text="${username}">user</span></h1>-->
+<!--        <p>Choose a section to manage.</p>-->
+<!--    </div>-->
+
+<!--    <div class="tiles">-->
+
+<!--        &lt;!&ndash; SHOPS TILE &ndash;&gt;-->
+<!--        <a th:href="@{/shop/view}" class="tile tile-shop">-->
+<!--            <div class="tile-icon">-->
+<!--                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"-->
+<!--                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">-->
+<!--                    <path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/>-->
+<!--                    <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-6h4v6"/>-->
+<!--                </svg>-->
+<!--            </div>-->
+<!--            <div class="tile-body">-->
+<!--                <h2>Shops</h2>-->
+<!--                <p>View, add, edit and delete shops with their address and phone.</p>-->
+<!--            </div>-->
+<!--            <div class="tile-foot">-->
+<!--                <span class="tile-count" th:text="${shopCount} + ' total'">0 total</span>-->
+<!--                <span class="tile-go">Open &rarr;</span>-->
+<!--            </div>-->
+<!--        </a>-->
+
+
+<!--        <a th:href="@{/ledger}" class="tile tile-ledger">-->
+<!--            <div class="tile-icon">-->
+<!--                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"-->
+<!--                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">-->
+<!--                    <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4V4z"/><path d="M8 9h8M8 13h8M8 17h4"/>-->
+<!--                </svg>-->
+<!--            </div>-->
+<!--            <div class="tile-body">-->
+<!--                <h2>Ledger</h2>-->
+<!--                <p>Record sales and payments per shop. Inventory updates automatically.</p>-->
+<!--            </div>-->
+<!--            <div class="tile-foot">-->
+<!--                <span class="tile-count" th:text="${entryCount} + ' entries'">0 entries</span>-->
+<!--                <span class="tile-go">Open &rarr;</span>-->
+<!--            </div>-->
+<!--        </a>-->
+<!--        &lt;!&ndash; Product (admin) &ndash;&gt;-->
+<!--        <a th:href="@{/product/view}" class="tile tile-product">-->
+<!--            <div class="tile-icon">-->
+<!--                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"-->
+<!--                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">-->
+<!--                    <path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>-->
+<!--                </svg>-->
+<!--            </div>-->
+<!--            <div class="tile-body">-->
+<!--                <h2>Inventory</h2>-->
+<!--                <p>Manage gold items (1, 2, 4, 8, 10 gram, coin, pasa) and their stock.</p>-->
+<!--            </div>-->
+<!--            <div class="tile-foot">-->
+<!--                <span class="tile-count" th:text="${productCount} + ' items'">0 items</span>-->
+<!--                <span class="tile-go">Open &rarr;</span>-->
+<!--            </div>-->
+<!--        </a>-->
+
+<!--        &lt;!&ndash; USERS TILE (admin) &ndash;&gt;-->
+<!--        <a th:if="${admin}" th:href="@{/user/view}" class="tile tile-user">-->
+<!--            <div class="tile-icon">-->
+<!--                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"-->
+<!--                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">-->
+<!--                    <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>-->
+<!--                    <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3A6.5 6.5 0 0 1 21.5 20"/>-->
+<!--                </svg>-->
+<!--            </div>-->
+<!--            <div class="tile-body">-->
+<!--                <h2>Users</h2>-->
+<!--                <p>See every registered user with their role and account status.</p>-->
+<!--            </div>-->
+<!--            <div class="tile-foot">-->
+<!--                <span class="tile-count" th:text="${userCount} + ' registered'">0 registered</span>-->
+<!--                <span class="tile-go">Open &rarr;</span>-->
+<!--            </div>-->
+<!--        </a>-->
+
+<!--        &lt;!&ndash; USERS TILE (locked for non-admin) &ndash;&gt;-->
+<!--        <div th:unless="${admin}" class="tile tile-user locked">-->
+<!--            <div class="tile-icon">-->
+<!--                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"-->
+<!--                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">-->
+<!--                    <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>-->
+<!--                </svg>-->
+<!--            </div>-->
+<!--            <div class="tile-body">-->
+<!--                <h2>Users</h2>-->
+<!--                <p>Only administrators can view the user list.</p>-->
+<!--            </div>-->
+<!--            <div class="tile-foot"><span class="tile-count">Admin only</span></div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+<!--</main>-->
+<!--</body>-->
+<!--</html>-->

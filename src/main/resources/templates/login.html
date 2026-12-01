@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login — Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth">
+
+<div class="auth-shell">
+    <div class="auth-card panel">
+        <!-- Brand -->
+        <div class="auth-brand">
+            <div class="auth-logo">AL</div>
+            <div>
+                <div class="auth-title">Azhar Ledger</div>
+                <div class="auth-subtitle">Sign in to your account</div>
+            </div>
+        </div>
+
+        <!-- Feedback messages -->
+        <div class="msg error" th:if="${param.error}">
+            Invalid username or password
+        </div>
+        <div class="msg ok" th:if="${param.logout}">
+            You have been logged out
+        </div>
+
+        <!-- Form -->
+        <form th:action="@{/login}" method="post" class="auth-form">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username"
+                       name="username"
+                       type="text"
+                       autocomplete="username"
+                       required
+                       autofocus
+                       placeholder="Enter your username">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       autocomplete="current-password"
+                       required
+                       placeholder="Enter your password">
+            </div>
+
+            <button type="submit" class="btn auth-submit">
+                Sign in
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            No account yet?
+            <a th:href="@{/signup}">Create one</a>
+        </div>
+    </div>
+
+    <p class="auth-copy">© Azhar Ledger</p>
+</div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title>Login - Azhar Ledger</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body class="auth">-->
+<!--<div class="card">-->
+<!--    <h2>Login</h2>-->
+<!--    <div class="msg error" th:if="${param.error}">Invalid username or password</div>-->
+<!--    <div class="msg ok" th:if="${param.logout}">You have been logged out</div>-->
+
+<!--    <form th:action="@{/login}" method="post">-->
+<!--        <label for="username">Username</label>-->
+<!--        <input id="username" name="username" autocomplete="username" required>-->
+<!--        <label for="password">Password</label>-->
+<!--        <input id="password" name="password" type="password" autocomplete="current-password" required>-->
+<!--        <button type="submit">Login</button>-->
+<!--    </form>-->
+<!--    <div class="link">No account? <a th:href="@{/signup}">Sign up</a></div>-->
+<!--</div>-->
+<!--</body>-->
+<!--</html>-->

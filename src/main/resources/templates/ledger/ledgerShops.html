@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ledger — Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('ledger')}"></header>
+
+<main class="container">
+
+    <!-- Feedback messages -->
+    <div class="msg ok" th:if="${success}" th:text="${success}"></div>
+    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+    <!-- Page header - institutional style -->
+    <div class="page-head ledger-head">
+        <div class="title-block">
+            <h2>Ledger</h2>
+            <p class="subtitle">
+                Overview of all shops. Select a shop to view detailed transactions and manage balances.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main table panel -->
+    <section class="panel ledger-panel">
+        <div class="table-wrap">
+            <table class="ledger">
+                <thead>
+                <tr>
+                    <th scope="col">Shop</th>
+                    <th scope="col">Address</th>
+                    <th scope="col" class="num">Billed</th>
+                    <th scope="col" class="num">Received</th>
+                    <th class="num">Personal cut</th>
+                    <th scope="col" class="num">Balance</th>
+                    <th scope="col" class="actions-col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Empty state -->
+                <tr th:if="${#lists.isEmpty(shopList)}">
+                    <td colspan="6" class="empty-state">
+                        <div class="empty-content">
+                            <strong>No shops yet</strong>
+                            <span>Add your first shop to start tracking sales and payments.</span>
+                            <a class="btn small" th:href="@{/shop/add}">Add shop</a>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Shop rows -->
+                <tr th:each="s : ${shopList}">
+                    <td class="shop-name" th:text="${s.name}"></td>
+                    <td class="shop-address" th:text="${s.address}"></td>
+
+                    <td class="num"
+                        th:text="${#numbers.formatDecimal(billed[s.id], 1, 'COMMA', 2, 'POINT')}">
+                    </td>
+
+                    <td class="num"
+                        th:text="${#numbers.formatDecimal(received[s.id], 1, 'COMMA', 2, 'POINT')}">
+                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(cut[s.id],1,'COMMA',2,'POINT')}"></td>
+
+
+                    <td class="num balance"
+                        th:classappend="${balance[s.id].signum() > 0} ? 'due' : 'clear'"
+                        th:text="${#numbers.formatDecimal(balance[s.id], 1, 'COMMA', 2, 'POINT')}">
+                    </td>
+
+                    <td class="actions">
+                        <a class="btn small primary-action"
+                           th:href="@{/ledger/shop/{id}(id=${s.id})}">
+                            Open Ledger
+                        </a>
+                        <a class="btn small gray"
+                           th:href="@{/ledger/add(shopId=${s.id})}">
+                            + Entry
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

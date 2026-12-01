@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory - Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('products')}"></header>
+
+<main class="container">
+    <div class="msg ok" th:if="${success}" th:text="${success}"></div>
+    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+    <div class="page-head">
+        <div class="title-block">
+            <h2>Inventory <small class="muted" th:text="'(' + ${#lists.size(productList)} + ' items)'"></small></h2>
+            <p class="subtitle">Track stock levels at a glance. Low-stock items are flagged in red.</p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/product/add}" class="btn">+ Add Product</a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Pieces in stock</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(productList)}">
+                    <td colspan="4">No products yet. <a th:href="@{/product/add}">Add one</a>.</td>
+                </tr>
+                <tr th:each="p : ${productList}">
+                    <td th:text="${p.id}"></td>
+                    <td th:text="${p.name}"></td>
+                    <td>
+                        <span class="pill" th:classappend="${p.quantity <= 5} ? 'pill-off' : 'pill-ok'"
+                              th:text="${p.quantity}"></span>
+                    </td>
+                    <td>
+                        <a class="btn small gray" th:href="@{/product/edit/{id}(id=${p.id})}">Edit</a>
+                        <form th:action="@{/product/delete/{id}(id=${p.id})}" method="post"
+                              style="display:inline" sec:authorize="hasRole('ADMIN')"
+                              onsubmit="return confirm('Delete this product?')">
+                            <button type="submit" class="small danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title>Inventory - Azhar Ledger</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body>-->
+<!--<header th:replace="~{layout/nav :: nav('products')}"></header>-->
+
+<!--<main class="container">-->
+<!--    <div class="msg ok" th:if="${success}" th:text="${success}"></div>-->
+<!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--    <div class="page-head">-->
+<!--        <h2>Inventory <small class="muted" th:text="'(' + ${#lists.size(productList)} + ' items)'"></small></h2>-->
+<!--        <a th:href="@{/product/add}" class="btn">+ Add Product</a>-->
+<!--    </div>-->
+
+<!--    <section class="panel">-->
+<!--        <div class="table-wrap">-->
+<!--            <table>-->
+<!--                <thead><tr><th>#</th><th>Item</th><th>Pieces in stock</th><th>Actions</th></tr></thead>-->
+<!--                <tbody>-->
+<!--                <tr th:if="${#lists.isEmpty(productList)}">-->
+<!--                    <td colspan="4">No products yet. <a th:href="@{/product/add}">Add one</a>.</td>-->
+<!--                </tr>-->
+<!--                <tr th:each="p : ${productList}">-->
+<!--                    <td th:text="${p.id}"></td>-->
+<!--                    <td th:text="${p.name}"></td>-->
+<!--                    <td>-->
+<!--                <span class="pill" th:classappend="${p.quantity <= 5} ? 'pill-off' : 'pill-ok'"-->
+<!--                      th:text="${p.quantity}"></span>-->
+<!--                    </td>-->
+<!--                    <td>-->
+<!--                        <a class="btn small gray" th:href="@{/product/edit/{id}(id=${p.id})}">Edit</a>-->
+<!--                        <form th:action="@{/product/delete/{id}(id=${p.id})}" method="post"-->
+<!--                              style="display:inline" sec:authorize="hasRole('ADMIN')"-->
+<!--                              onsubmit="return confirm('Delete this product?')">-->
+<!--                            <button type="submit" class="small danger">Delete</button>-->
+<!--                        </form>-->
+<!--                    </td>-->
+<!--                </tr>-->
+<!--                </tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+<!--    </section>-->
+<!--</main>-->
+<!--</body>-->
+<!--</html>-->

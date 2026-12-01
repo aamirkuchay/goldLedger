@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign Up — Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth">
+
+<div class="auth-shell">
+    <div class="auth-card panel">
+        <!-- Brand -->
+        <div class="auth-brand">
+            <div class="auth-logo">AL</div>
+            <div>
+                <div class="auth-title">Azhar Ledger</div>
+                <div class="auth-subtitle">Create your account</div>
+            </div>
+        </div>
+
+        <!-- Dynamic message (used by signup.js) -->
+        <div id="msg" class="msg" style="display: none;"></div>
+
+        <!-- Form -->
+        <form id="form" class="auth-form">
+            <div class="field">
+                <label for="fullName">Full Name</label>
+                <input id="fullName"
+                       name="fullName"
+                       type="text"
+                       autocomplete="name"
+                       required
+                       autofocus
+                       placeholder="Your full name">
+            </div>
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username"
+                       name="username"
+                       type="text"
+                       autocomplete="username"
+                       required
+                       placeholder="Choose a username">
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email"
+                       name="email"
+                       type="email"
+                       autocomplete="email"
+                       required
+                       placeholder="you@example.com">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       autocomplete="new-password"
+                       required
+                       placeholder="Create a strong password">
+            </div>
+
+            <div class="field">
+                <label for="confirm">Confirm Password</label>
+                <input id="confirm"
+                       name="confirm"
+                       type="password"
+                       autocomplete="new-password"
+                       required
+                       placeholder="Repeat your password">
+            </div>
+
+            <button type="submit" class="btn auth-submit">
+                Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a th:href="@{/login}">Sign in</a>
+        </div>
+    </div>
+
+    <p class="auth-copy">© Azhar Ledger</p>
+</div>
+
+<script th:src="@{/js/soap.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/signup.js}"></script>
+</body>
+</html>

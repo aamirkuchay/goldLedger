@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Users - Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('users')}"></header>
+
+<main class="container">
+    <div class="page-head">
+        <h2>Users <small class="muted" th:text="'(' + ${records} + ')'"></small></h2>
+        <a th:href="@{/dashboard}" class="btn gray small">&larr; Dashboard</a>
+    </div>
+
+    <section class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>#</th><th>Full name</th><th>Username</th><th>Email</th>
+                    <th>Role</th><th>Status</th><th>Created</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(userList)}"><td colspan="7">No users found.</td></tr>
+                <tr th:each="u : ${userList}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.fullName}"></td>
+                    <td th:text="${u.username}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td><span class="pill" th:classappend="${u.role.name() == 'ADMIN'} ? 'pill-admin' : 'pill-user'"
+                              th:text="${u.role}"></span></td>
+                    <td><span class="pill" th:classappend="${u.enabled} ? 'pill-ok' : 'pill-off'"
+                              th:text="${u.enabled} ? 'Active' : 'Disabled'"></span></td>
+                    <td th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pager" th:if="${total > 1}">
+            <a class="btn small gray" th:if="${page > 0}" th:href="@{/user/view/page/{p}(p=${page - 1})}">&laquo; Prev</a>
+            <span th:text="'Page ' + ${page + 1} + ' of ' + ${total}"></span>
+            <a class="btn small gray" th:if="${page + 1 < total}" th:href="@{/user/view/page/{p}(p=${page + 1})}">Next &raquo;</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

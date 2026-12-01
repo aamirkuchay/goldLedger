@@ -1,0 +1,79 @@
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${edit} ? 'Edit Product' : 'Add Product'">Product</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('products')}"></header>
+
+<main class="container">
+    <section class="panel form-card" style="max-width:520px">
+        <h3 th:text="${edit} ? 'Edit Product' : 'Add Product'">Add Product</h3>
+        <p class="form-subtitle" th:text="${edit} ? 'Update the details below and save your changes.' : 'Create a new inventory item to start tracking its stock.'">Create a new inventory item to start tracking its stock.</p>
+
+        <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+        <form th:object="${product}" th:action="${edit} ? @{/product/update} : @{/product/add}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <label for="name">Item name (e.g. 2 Gram, Coin, Pasa)</label>
+            <input th:field="*{name}" maxlength="50">
+            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+            <label for="quantity">Pieces in stock</label>
+            <input th:field="*{quantity}" type="number" min="0" step="1">
+            <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn" th:text="${edit} ? 'Update' : 'Save'">Save</button>
+                <a th:href="@{/product/view}" class="btn gray">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title th:text="${edit} ? 'Edit Product' : 'Add Product'">Product</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body>-->
+<!--<header th:replace="~{layout/nav :: nav('products')}"></header>-->
+
+<!--<main class="container">-->
+<!--    <section class="panel" style="max-width:520px">-->
+<!--        <h3 th:text="${edit} ? 'Edit Product' : 'Add Product'">Add Product</h3>-->
+<!--        <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--        <form th:object="${product}" th:action="${edit} ? @{/product/update} : @{/product/add}" method="post">-->
+<!--            <input type="hidden" th:field="*{id}">-->
+
+<!--            <label for="name">Item name (e.g. 2 Gram, Coin, Pasa)</label>-->
+<!--            <input th:field="*{name}" maxlength="50">-->
+<!--            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>-->
+
+<!--            <label for="quantity">Pieces in stock</label>-->
+<!--            <input th:field="*{quantity}" type="number" min="0" step="1">-->
+<!--            <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>-->
+
+<!--            <div style="margin-top:18px">-->
+<!--                <button type="submit" th:text="${edit} ? 'Update' : 'Save'">Save</button>-->
+<!--                <a th:href="@{/product/view}" class="btn gray">Cancel</a>-->
+<!--            </div>-->
+<!--        </form>-->
+<!--    </section>-->
+<!--</main>-->
+<!--</body>-->
+<!--</html>-->

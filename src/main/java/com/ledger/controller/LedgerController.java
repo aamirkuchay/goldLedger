@@ -1,0 +1,199 @@
+package com.ledger.controller;
+
+import com.ledger.entity.LedgerEntry;
+import com.ledger.entity.Shop;
+import com.ledger.exception.BusinessException;
+import com.ledger.repository.LedgerEntryRepository;
+import com.ledger.repository.ProductRepository;
+import com.ledger.repository.ShopRepository;
+import com.ledger.service.LedgerService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+
+@Controller
+@RequestMapping("/ledger")
+public class LedgerController {
+
+    @Autowired LedgerService ledgerService;
+    @Autowired LedgerEntryRepository entryRepository;
+    @Autowired ShopRepository shopRepository;
+    @Autowired ProductRepository productRepository;
+
+    // ---------- 1. choose a shop (with totals) ----------
+    @GetMapping
+    public String shops(Model model) {
+        List<Shop> shops = new ArrayList<>(shopRepository.findAll());
+        shops.sort(Comparator.comparing(Shop::getName, String.CASE_INSENSITIVE_ORDER));
+
+        Map<Long, BigDecimal> billed = new HashMap<>(), received = new HashMap<>(),
+                balance = new HashMap<>(), cut = new HashMap<>();
+        for (Shop s : shops) {
+            billed.put(s.getId(), BigDecimal.ZERO);
+            received.put(s.getId(), BigDecimal.ZERO);
+            cut.put(s.getId(), BigDecimal.ZERO);
+        }
+        for (Object[] r : entryRepository.totalsPerShop()) {
+            billed.put((Long) r[0], (BigDecimal) r[1]);
+            received.put((Long) r[0], (BigDecimal) r[2]);
+        }
+        for (Object[] r : entryRepository.totalCutPerShop()) {
+            cut.put((Long) r[0], (BigDecimal) r[1]);
+        }
+        for (Shop s : shops) balance.put(s.getId(), billed.get(s.getId()).subtract(received.get(s.getId())));
+
+        model.addAttribute("shopList", shops);
+        model.addAttribute("billed", billed);
+        model.addAttribute("received", received);
+        model.addAttribute("balance", balance);
+        model.addAttribute("cut", cut);
+        return "ledger/ledgerShops";
+    }
+
+    // ---------- 2. one shop's ledger ----------
+    @GetMapping("/shop/{shopId}")
+    public String view(@PathVariable Long shopId,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                       Model model, RedirectAttributes redirect) {
+
+        Shop shop = shopRepository.findById(shopId).orElse(null);
+        if (shop == null) {
+            redirect.addFlashAttribute("fail", "Shop not found");
+            return "redirect:/ledger";
+        }
+        if (from != null && to != null && from.isAfter(to)) {
+            model.addAttribute("fail", "'From' date must not be after 'To' date");
+            to = null;
+        }
+
+        BigDecimal opening = from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from));
+        List<LedgerEntry> list = entryRepository.findLedger(shopId,
+                from == null ? LocalDate.of(1900, 1, 1) : from,
+                to == null ? LocalDate.of(9999, 12, 31) : to);
+
+        List<BigDecimal> running = new ArrayList<>();
+        BigDecimal billed = BigDecimal.ZERO, received = BigDecimal.ZERO,
+                bal = opening, cutTotal = BigDecimal.ZERO;
+        for (LedgerEntry e : list) {
+            billed = billed.add(e.getSubtotal());
+            received = received.add(e.getPaymentReceived());
+            cutTotal = cutTotal.add(e.getPersonalCut());
+            bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
+            running.add(bal);
+        }
+
+        model.addAttribute("shop", shop);
+        model.addAttribute("entries", list);
+        model.addAttribute("running", running);
+        model.addAttribute("opening", opening);
+        model.addAttribute("billed", billed);
+        model.addAttribute("received", received);
+        model.addAttribute("balance", bal);
+        model.addAttribute("cutTotal", cutTotal);
+        model.addAttribute("from", from);
+        model.addAttribute("to", to);
+        return "ledger/ledgerView";
+    }
+
+    // ---------- 3. ADD ----------
+    @GetMapping("/add")
+    public String addForm(@RequestParam Long shopId, Model model, RedirectAttributes redirect) {
+        Shop shop = shopRepository.findById(shopId).orElse(null);
+        if (shop == null) {
+            redirect.addFlashAttribute("fail", "Shop not found");
+            return "redirect:/ledger";
+        }
+        LedgerEntry entry = new LedgerEntry();
+        entry.setEntryDate(LocalDate.now());
+        model.addAttribute("entry", entry);
+        prepareForm(model, shop, null, false);
+        return "ledger/ledgerForm";
+    }
+
+    @PostMapping("/add")
+    public String add(@Valid @ModelAttribute("entry") LedgerEntry entry, BindingResult result,
+                      @RequestParam Long shopId, @RequestParam(required = false) Long productId,
+                      Model model, RedirectAttributes redirect, Authentication auth) {
+
+        if (!result.hasErrors()) {
+            try {
+                ledgerService.add(shopId, productId, entry, auth.getName());
+                redirect.addFlashAttribute("success", "Entry saved and inventory updated");
+                return "redirect:/ledger/shop/" + shopId;
+            } catch (BusinessException e) {
+                model.addAttribute("fail", e.getMessage());
+            }
+        } else {
+            model.addAttribute("fail", "Enter fields correctly");
+        }
+        prepareForm(model, shopRepository.findById(shopId).orElseThrow(), productId, false);
+        return "ledger/ledgerForm";
+    }
+
+    // ---------- 4. UPDATE ----------
+    @GetMapping("/edit/{id}")
+    public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirect) {
+        LedgerEntry e = entryRepository.findDetail(id).orElse(null);
+        if (e == null) {
+            redirect.addFlashAttribute("fail", "Entry not found");
+            return "redirect:/ledger";
+        }
+        model.addAttribute("entry", e);
+        prepareForm(model, e.getShop(), e.getProduct() == null ? null : e.getProduct().getId(), true);
+        return "ledger/ledgerForm";
+    }
+
+    @PostMapping("/update")
+    public String update(@Valid @ModelAttribute("entry") LedgerEntry entry, BindingResult result,
+                         @RequestParam Long shopId, @RequestParam(required = false) Long productId,
+                         Model model, RedirectAttributes redirect) {
+
+        if (!result.hasErrors()) {
+            try {
+                ledgerService.update(entry.getId(), productId, entry);
+                redirect.addFlashAttribute("success", "Entry updated and inventory adjusted");
+                return "redirect:/ledger/shop/" + shopId;
+            } catch (BusinessException e) {
+                model.addAttribute("fail", e.getMessage());
+            }
+        } else {
+            model.addAttribute("fail", "Please enter all fields correctly");
+        }
+        prepareForm(model, shopRepository.findById(shopId).orElseThrow(), productId, true);
+        return "ledger/ledgerForm";
+    }
+
+    // ---------- 5. DELETE (POST, admin only) ----------
+    @PostMapping("/delete/{id}")
+    public String delete(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            Long shopId = ledgerService.delete(id);
+            redirect.addFlashAttribute("success", "Entry deleted and stock returned to inventory");
+            return "redirect:/ledger/shop/" + shopId;
+        } catch (BusinessException e) {
+            redirect.addFlashAttribute("fail", e.getMessage());
+            return "redirect:/ledger";
+        }
+    }
+
+    // ---------- helpers ----------
+    private void prepareForm(Model model, Shop shop, Long productId, boolean edit) {
+        model.addAttribute("shop", shop);
+        model.addAttribute("products", productRepository.findAllByOrderByIdAsc());
+        model.addAttribute("productId", productId);
+        model.addAttribute("edit", edit);
+    }
+
+    private static BigDecimal nz(BigDecimal v) { return v == null ? BigDecimal.ZERO : v; }
+}

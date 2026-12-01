@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${edit} ? 'Edit Entry' : 'New Entry'">Entry</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* ---- Ledger entry form (scoped to this page; reuses style.css tokens) ---- */
+        .panel.entry-card {
+            max-width: 760px;
+            margin-inline: auto;
+            padding: clamp(22px, 4vw, 34px) clamp(20px, 4vw, 36px);
+        }
+        .entry-head { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+        .entry-head h3 {
+            font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 6px;
+        }
+        .entry-head h3::before {
+            content: "";
+            width: 6px; height: 22px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #6366f1, #4338ca);
+            flex: 0 0 auto;
+        }
+        .entry-head h3 .shop-tag {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: var(--r-pill);
+            letter-spacing: 0;
+        }
+        .entry-head .entry-sub { color: var(--muted); font-size: .9rem; font-weight: 500; padding-left: 16px; }
+
+        /* Sectioned form with fieldset-like group headers */
+        .entry-section { margin-bottom: 22px; }
+        .entry-section > legend {
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .entry-section > legend::before {
+            content: "";
+            width: 22px; height: 2px;
+            background: var(--border-strong);
+            border-radius: 2px;
+        }
+        .entry-section.sale > legend { color: var(--primary-700); }
+        .entry-section.sale > legend::before { background: var(--primary); }
+        .entry-section.payment > legend { color: var(--success-600); }
+        .entry-section.payment > legend::before { background: var(--success); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .form-grid .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .form-grid .field.full { grid-column: 1 / -1; }
+        .form-grid label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--ink-2);
+            letter-spacing: -0.005em;
+        }
+        .form-grid label .hint {
+            font-weight: 400;
+            color: var(--muted-2);
+            font-size: .76rem;
+            margin-left: 4px;
+        }
+        .form-grid input,
+        .form-grid select {
+            width: 100%;
+            font-family: inherit;
+            font-size: .95rem;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-sm);
+            padding: .65rem .82rem;
+            line-height: 1.4;
+            transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+            -webkit-appearance: none; appearance: none;
+        }
+        .form-grid input[type="number"] { font-variant-numeric: tabular-nums; }
+        .form-grid input:hover, .form-grid select:hover { border-color: #c2c8d6; }
+        .form-grid input:focus, .form-grid select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+        .form-grid select {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path fill='none' stroke='%2364708a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.5L6 8l3.5-3.5'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right .85rem center;
+            background-size: 12px;
+            padding-right: 2.4rem;
+        }
+        /* Subtotal is a read-only computed display — give it a calm emphasis */
+        .form-grid #subtotal {
+            background: var(--surface-2);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: var(--ink);
+            border-color: var(--border);
+        }
+        .form-grid input:has(+ .field-error),
+        .form-grid select:has(+ .field-error) {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, .14);
+        }
+        /* field-error already styled globally; just space it */
+        .form-grid .field-error { margin-top: 2px; }
+
+        /* Edit notice */
+        .entry-notice {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin: 4px 0 18px;
+            padding: 12px 14px;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            border-radius: var(--r-sm);
+            color: var(--ink-2);
+            font-size: .88rem;
+            line-height: 1.5;
+        }
+        .entry-notice::before {
+            content: "";
+            flex: 0 0 auto;
+            width: 16px; height: 16px;
+            margin-top: 1px;
+            border-radius: 50%;
+            background: var(--warning);
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='white' stroke-width='2' stroke-linecap='round' d='M8 4v5'/><circle cx='8' cy='11.5' r='1' fill='white'/></svg>");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 11px;
+        }
+
+        .entry-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .entry-actions button[type="submit"] { flex: 1 1 auto; min-width: 140px; }
+        .entry-actions .btn.gray { flex: 0 0 auto; min-width: 110px; }
+
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .entry-actions button[type="submit"],
+            .entry-actions .btn.gray { flex: 1 1 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('ledger')}"></header>
+
+<main class="container">
+    <section class="panel entry-card">
+        <div class="entry-head">
+            <h3>
+                <span th:text="${edit} ? 'Edit Entry' : 'New Entry'"></span>
+                <span class="shop-tag" th:text="${shop.name}"></span>
+            </h3>
+            <p class="entry-sub" th:text="${edit} ? 'Update this ledger entry for the shop below.' : 'Record a sale or payment for the shop below.'">Record a sale or payment for the shop below.</p>
+        </div>
+
+        <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+        <form th:object="${entry}" th:action="${edit} ? @{/ledger/update} : @{/ledger/add}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" name="shopId" th:value="${shop.id}">
+
+            <fieldset class="entry-section sale">
+                <legend>Sale details</legend>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="entryDate">Date</label>
+                        <input th:field="*{entryDate}" type="date" id="entryDate">
+                        <div class="field-error" th:if="${#fields.hasErrors('entryDate')}" th:errors="*{entryDate}"></div>
+                    </div>
+                    <div class="field">
+                        <label for="description">Description</label>
+                        <input th:field="*{description}" maxlength="255" id="description">
+                        <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                    </div>
+                    <div class="field full">
+                        <label for="productId">Item (from inventory) <span class="hint">leave blank for payment-only</span></label>
+                        <select id="productId" name="productId">
+                            <option value="">-- none (payment only) --</option>
+                            <option th:each="p : ${products}" th:value="${p.id}"
+                                    th:selected="${p.id == productId}"
+                                    th:text="${p.name} + '  (stock: ' + ${p.quantity} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="ratePerPiece">Rate per piece</label>
+                        <input th:field="*{ratePerPiece}" type="number" min="0" step="0.01" id="ratePerPiece">
+                        <div class="field-error" th:if="${#fields.hasErrors('ratePerPiece')}" th:errors="*{ratePerPiece}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="ratePerPiece">Personal Cut</label>
+                        <input th:field="*{personalCut}" type="number" min="0" step="0.01" id="personalCut">
+                        <div class="field-error" th:if="${#fields.hasErrors('personalCut')}" th:errors="*{personalCut}"></div>
+                    </div>
+
+
+                    <div class="field">
+                        <label for="pieceQuantity">Piece quantity</label>
+                        <input th:field="*{pieceQuantity}" type="number" min="0" step="1" id="pieceQuantity">
+                        <div class="field-error" th:if="${#fields.hasErrors('pieceQuantity')}" th:errors="*{pieceQuantity}"></div>
+                    </div>
+                    <div class="field full">
+                        <label for="subtotal">Subtotal (rate &times; pieces) <span class="hint">auto-calculated</span></label>
+                        <input id="subtotal" readonly value="0.00">
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="entry-section payment">
+                <legend>Payment</legend>
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="paymentReceived">Payment received</label>
+                        <input th:field="*{paymentReceived}" type="number" min="0" step="0.01" id="paymentReceived">
+                        <div class="field-error" th:if="${#fields.hasErrors('paymentReceived')}" th:errors="*{paymentReceived}"></div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <p class="entry-notice" th:if="${edit}">
+                When you save, this entry's current pieces go back to stock first, then the new pieces are deducted.
+            </p>
+
+            <div class="entry-actions">
+                <button class="btn" type="submit" th:text="${edit} ? 'Update entry' : 'Save entry'">Save</button>
+                <a th:href="@{/ledger/shop/{id}(id=${shop.id})}" class="btn">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+
+<script>
+    const r = document.getElementById('ratePerPiece');
+    const c = document.getElementById('personalCut');
+    const q = document.getElementById('pieceQuantity');
+    const s = document.getElementById('subtotal');
+    function calc() { s.value = (((+r.value || 0) + (+c.value || 0)) * (+q.value || 0)).toFixed(2); }
+    [r, c, q].forEach(el => el.addEventListener('input', calc));
+    calc();
+</script>
+<script>
+
+    // const r = document.getElementById('ratePerPiece');
+    // const q = document.getElementById('pieceQuantity');
+    // const s = document.getElementById('subtotal');
+    // function calc() { s.value = ((+r.value || 0) * (+q.value || 0)).toFixed(2); }
+    // r.addEventListener('input', calc);
+    // q.addEventListener('input', calc);
+    // calc();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title th:text="${edit} ? 'Edit Entry' : 'New Entry'">Entry</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body>-->
+<!--<header th:replace="~{layout/nav :: nav('ledger')}"></header>-->
+<!--<main class="container">-->
+<!--    <section class="panel" style="max-width:760px">-->
+<!--        <h3><span th:text="${edit} ? 'Edit Entry' : 'New Entry'"></span> &mdash; <span th:text="${shop.name}"></span></h3>-->
+<!--        <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--        <form th:object="${entry}" th:action="${edit} ? @{/ledger/update} : @{/ledger/add}" method="post">-->
+<!--            <input type="hidden" th:field="*{id}">-->
+<!--            <input type="hidden" name="shopId" th:value="${shop.id}">-->
+
+<!--            <div class="form-grid">-->
+<!--                <div>-->
+<!--                    <label for="entryDate">Date</label>-->
+<!--                    <input th:field="*{entryDate}" type="date">-->
+<!--                    <div class="field-error" th:if="${#fields.hasErrors('entryDate')}" th:errors="*{entryDate}"></div>-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                    <label for="description">Description</label>-->
+<!--                    <input th:field="*{description}" maxlength="255">-->
+<!--                    <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                    <label for="productId">Item (from inventory)</label>-->
+<!--                    <select id="productId" name="productId">-->
+<!--                        <option value="">&#45;&#45; none (payment only) &#45;&#45;</option>-->
+<!--                        <option th:each="p : ${products}" th:value="${p.id}"-->
+<!--                                th:selected="${p.id == productId}"-->
+<!--                                th:text="${p.name} + '  (stock: ' + ${p.quantity} + ')'"></option>-->
+<!--                    </select>-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                    <label for="ratePerPiece">Rate per piece</label>-->
+<!--                    <input th:field="*{ratePerPiece}" type="number" min="0" step="0.01">-->
+<!--                    <div class="field-error" th:if="${#fields.hasErrors('ratePerPiece')}" th:errors="*{ratePerPiece}"></div>-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                    <label for="pieceQuantity">Piece quantity</label>-->
+<!--                    <input th:field="*{pieceQuantity}" type="number" min="0" step="1">-->
+<!--                    <div class="field-error" th:if="${#fields.hasErrors('pieceQuantity')}" th:errors="*{pieceQuantity}"></div>-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                    <label for="subtotal">Subtotal (rate &times; pieces)</label>-->
+<!--                    <input id="subtotal" readonly value="0.00">-->
+<!--                </div>-->
+<!--                <div>-->
+<!--                    <label for="paymentReceived">Payment received</label>-->
+<!--                    <input th:field="*{paymentReceived}" type="number" min="0" step="0.01">-->
+<!--                    <div class="field-error" th:if="${#fields.hasErrors('paymentReceived')}" th:errors="*{paymentReceived}"></div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            <p class="muted" th:if="${edit}">-->
+<!--                When you save, this entry's current pieces go back to stock first, then the new pieces are deducted.-->
+<!--            </p>-->
+
+<!--            <div style="margin-top:18px">-->
+<!--                <button type="submit" th:text="${edit} ? 'Update entry' : 'Save entry'">Save</button>-->
+<!--                <a th:href="@{/ledger/shop/{id}(id=${shop.id})}" class="btn gray">Cancel</a>-->
+<!--            </div>-->
+<!--        </form>-->
+<!--    </section>-->
+<!--</main>-->
+
+<!--<script>-->
+<!--    const r = document.getElementById('ratePerPiece');-->
+<!--    const q = document.getElementById('pieceQuantity');-->
+<!--    const s = document.getElementById('subtotal');-->
+<!--    function calc() { s.value = ((+r.value || 0) * (+q.value || 0)).toFixed(2); }-->
+<!--    r.addEventListener('input', calc);-->
+<!--    q.addEventListener('input', calc);-->
+<!--    calc();-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->
