@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Ledgers Summary - Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/summary.css}">
+</head>
+<body>
+
+<header th:replace="~{layout/nav :: nav('summary')}"></header>
+
+<main class="container summary-page">
+
+    <!-- Error Message -->
+    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+    <!-- Page Header -->
+    <section class="summary-header">
+        <div class="summary-heading">
+
+            <h2>All Ledgers Summary</h2>
+
+            <div class="summary-period">
+<!--                <span class="period-icon">◷</span>-->
+
+                <span th:text="${summary.from == null and summary.to == null}
+                    ? 'All dates'
+                    : (${summary.from != null ? #temporals.format(summary.from,'dd MMM yyyy') : 'Start'}
+                    + ' to ' +
+                    ${summary.to != null ? #temporals.format(summary.to,'dd MMM yyyy') : 'Today'})">
+                </span>
+            </div>
+        </div>
+
+        <a th:href="@{/dashboard}" class="btn gray summary-back">
+            <span>←</span> Dashboard
+        </a>
+    </section>
+
+
+    <!-- Date Filter -->
+    <section class="summary-filter panel">
+
+        <div class="filter-heading">
+            <div class="filter-heading-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M16 3v4M8 3v4M3 10h18"/>
+                    <path d="m9 15 2 2 4-4"/>
+                </svg>
+            </div>
+
+            <div>
+                <h3>Filter Transactions</h3>
+                <p>Select a date range to view your financial summary.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/ledger/summary}"
+              method="get"
+              class="summary-filter-form">
+
+            <div class="summary-date-field">
+                <label for="from">START DATE</label>
+
+                <div class="date-input-wrap">
+                    <input id="from"
+                           type="date"
+                           name="from"
+                           th:value="${summary.from}">
+                </div>
+            </div>
+
+            <div class="date-range-divider">
+                <span>TO</span>
+            </div>
+
+            <div class="summary-date-field">
+                <label for="to">END DATE</label>
+
+                <div class="date-input-wrap">
+                    <input id="to"
+                           type="date"
+                           name="to"
+                           th:value="${summary.to}">
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="summary-search-btn">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m16 16 4 4"/>
+                    </svg>
+                    Apply Filter
+                </button>
+
+                <a th:href="@{/ledger/summary}"
+                   class="summary-reset-btn">
+                    Reset
+                </a>
+            </div>
+
+        </form>
+    </section>
+
+
+    <!-- Financial Statistics -->
+    <section class="summary-stats">
+
+        <!-- Billed -->
+        <div class="summary-stat-card billed-card">
+            <div class="summary-stat-top">
+                <span class="summary-stat-label">TOTAL BILLED</span>
+
+                <div class="summary-stat-icon billed-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 4h16v16H4z"/>
+                        <path d="M8 9h8M8 13h8M8 17h5"/>
+                    </svg>
+                </div>
+            </div>
+
+            <strong class="summary-stat-value"
+                    th:text="${#numbers.formatDecimal(summary.billed,1,'COMMA',2,'POINT')}">
+            </strong>
+
+            <span class="summary-stat-footer">Total invoice amount</span>
+        </div>
+
+
+        <!-- Received -->
+        <div class="summary-stat-card received-card">
+            <div class="summary-stat-top">
+                <span class="summary-stat-label">PAYMENT RECEIVED</span>
+
+                <div class="summary-stat-icon received-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 7h18v13H3z"/>
+                        <path d="M3 10h18M7 15h4"/>
+                        <path d="m8 4 4-2 4 2"/>
+                    </svg>
+                </div>
+            </div>
+
+            <strong class="summary-stat-value"
+                    th:text="${#numbers.formatDecimal(summary.received,1,'COMMA',2,'POINT')}">
+            </strong>
+
+            <span class="summary-stat-footer">Successfully collected</span>
+        </div>
+
+
+        <!-- Balance -->
+        <div class="summary-stat-card balance-card">
+            <div class="summary-stat-top">
+                <span class="summary-stat-label">BALANCE DUE</span>
+
+                <div class="summary-stat-icon balance-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v10M15 9.5c0-1.1-1.3-1.5-3-1.5s-3 .6-3 2
+                                 1.3 2 3 2 3 .7 3 2-1.3 2-3 2-3-.5-3-1.5"/>
+                    </svg>
+                </div>
+            </div>
+
+            <strong class="summary-stat-value"
+                    th:classappend="${summary.balance.signum() > 0} ? 'due' : 'clear'"
+                    th:text="${#numbers.formatDecimal(summary.balance,1,'COMMA',2,'POINT')}">
+            </strong>
+
+            <span class="summary-stat-footer">Outstanding amount</span>
+        </div>
+
+
+        <!-- Personal Cut -->
+        <div class="summary-stat-card cut-card">
+            <div class="summary-stat-top">
+                <span class="summary-stat-label">PERSONAL CUT</span>
+
+                <div class="summary-stat-icon cut-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M16 9.5c-.5-1-1.5-1.5-4-1.5
+                                 -1.5 0-2.5.7-2.5 1.7
+                                 0 3 7 1.3 7 4.5
+                                 0 1.1-1.2 1.8-3 1.8
+                                 -2 0-3-.5-3.5-1.5M12 6v12"/>
+                    </svg>
+                </div>
+            </div>
+
+            <strong class="summary-stat-value"
+                    th:text="${#numbers.formatDecimal(summary.cut,1,'COMMA',2,'POINT')}">
+            </strong>
+
+            <span class="summary-stat-footer">Total personal earnings</span>
+        </div>
+
+
+        <!-- Entries -->
+        <div class="summary-stat-card entries-card">
+            <div class="summary-stat-top">
+                <span class="summary-stat-label">TOTAL ENTRIES</span>
+
+                <div class="summary-stat-icon entries-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M8 5h12M8 12h12M8 19h12"/>
+                        <circle cx="4" cy="5" r="1"/>
+                        <circle cx="4" cy="12" r="1"/>
+                        <circle cx="4" cy="19" r="1"/>
+                    </svg>
+                </div>
+            </div>
+
+            <strong class="summary-stat-value"
+                    th:text="${summary.entryCount}">
+            </strong>
+
+            <span class="summary-stat-footer">Recorded transactions</span>
+        </div>
+
+    </section>
+
+
+    <!-- Ledger Table -->
+    <section class="panel summary-table-panel">
+
+        <div class="summary-table-header">
+            <div>
+                <h3>Shop-wise Financial Summary</h3>
+<!--                <p>Detailed billing and payment breakdown for each shop.</p>-->
+            </div>
+
+            <div class="table-record-label">
+                <span class="record-dot"></span>
+                <span th:text="${summary.entryCount + ' Entries'}"></span>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="ledger summary-ledger">
+
+                <thead>
+                <tr>
+                    <th>Shop Name</th>
+                    <th class="num">Billed Amount</th>
+                    <th class="num">Received</th>
+                    <th class="num">Personal Cut</th>
+                    <th class="num">Balance Due</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:if="${#lists.isEmpty(summary.shops)}">
+                    <td colspan="5">
+                        No entries found for the selected period.
+                    </td>
+                </tr>
+
+                <tr th:each="s : ${summary.shops}">
+
+                    <td>
+                        <div class="shop-name-cell">
+                            <span class="shop-avatar"
+                                  th:text="${#strings.substring(s.name,0,1)}">
+                            </span>
+                            <span th:text="${s.name}"></span>
+                        </div>
+                    </td>
+
+                    <td class="num"
+                        th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">
+                    </td>
+
+                    <td class="num"
+                        th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">
+                    </td>
+
+                    <td class="num cut-amount"
+                        th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">
+                    </td>
+
+                    <td class="num balance-amount"
+                        th:classappend="${s.balance.signum() > 0} ? 'due' : 'clear'"
+                        th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">
+                    </td>
+
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-table-footer">
+            <span>Financial summary is based on the selected date range.</span>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title>All Ledgers Summary - Azhar Ledger</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body>-->
+<!--<header th:replace="~{layout/nav :: nav('summary')}"></header>-->
+
+<!--<main class="container">-->
+<!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--    <div class="page-head">-->
+<!--        <div>-->
+<!--            <h2>All Ledgers Summary</h2>-->
+<!--            <div class="muted"-->
+<!--                 th:text="${summary.from == null and summary.to == null} ? 'All dates'-->
+<!--                          : (${summary.from != null ? #temporals.format(summary.from,'dd MMM yyyy') : 'Start'}-->
+<!--                             + '  to  ' + ${summary.to != null ? #temporals.format(summary.to,'dd MMM yyyy') : 'Today'})"></div>-->
+<!--        </div>-->
+<!--        <div><a th:href="@{/dashboard}" class="btn gray small">&larr; Dashboard</a></div>-->
+<!--    </div>-->
+
+<!--    <section class="panel filter-bar">-->
+<!--        <form th:action="@{/ledger/summary}" method="get" class="filter-inline">-->
+<!--            <label for="from">From</label>-->
+<!--            <input id="from" type="date" name="from" th:value="${summary.from}">-->
+<!--            <label for="to">To</label>-->
+<!--            <input id="to" type="date" name="to" th:value="${summary.to}">-->
+<!--            <button type="submit" class="small">Search</button>-->
+<!--            <a th:href="@{/ledger/summary}" class="btn gray small">Clear</a>-->
+<!--        </form>-->
+<!--    </section>-->
+
+<!--    <div class="stats">-->
+<!--        <div class="stat"><span>Total billed</span>-->
+<!--            <strong th:text="${#numbers.formatDecimal(summary.billed,1,'COMMA',2,'POINT')}"></strong></div>-->
+<!--        <div class="stat"><span>Payment received</span>-->
+<!--            <strong th:text="${#numbers.formatDecimal(summary.received,1,'COMMA',2,'POINT')}"></strong></div>-->
+<!--        <div class="stat"><span>Balance due</span>-->
+<!--            <strong th:classappend="${summary.balance.signum() > 0} ? 'due' : 'clear'"-->
+<!--                    th:text="${#numbers.formatDecimal(summary.balance,1,'COMMA',2,'POINT')}"></strong></div>-->
+<!--        <div class="stat"><span>Total personal cut</span>-->
+<!--            <strong th:text="${#numbers.formatDecimal(summary.cut,1,'COMMA',2,'POINT')}"></strong></div>-->
+<!--        <div class="stat"><span>Entries</span>-->
+<!--            <strong th:text="${summary.entryCount}"></strong></div>-->
+<!--    </div>-->
+
+<!--    <section class="panel">-->
+<!--        <div class="table-wrap">-->
+<!--            <table class="ledger">-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th>Shop</th>-->
+<!--                    <th class="num">Billed</th>-->
+<!--                    <th class="num">Received</th>-->
+<!--                    <th class="num">Personal cut</th>-->
+<!--                    <th class="num">Balance due</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody>-->
+<!--                <tr th:if="${#lists.isEmpty(summary.shops)}"><td colspan="5">No entries in this period.</td></tr>-->
+<!--                <tr th:each="s : ${summary.shops}">-->
+<!--                    <td th:text="${s.name}"></td>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}"></td>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}"></td>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}"></td>-->
+<!--                    <td class="num" th:classappend="${s.balance.signum() > 0} ? 'due' : 'clear'"-->
+<!--                        th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}"></td>-->
+<!--                </tr>-->
+<!--                </tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+<!--    </section>-->
+<!--</main>-->
+<!--</body>-->
+<!--</html>-->

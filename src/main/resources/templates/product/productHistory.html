@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Stock History | Azhar Ledger</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/product-history.css}">
+</head>
+<body>
+
+<header th:replace="~{layout/nav :: nav('products')}"></header>
+
+<main class="container history-page">
+
+    <!-- Notifications -->
+    <div class="history-message success-message"
+         th:if="${success}" th:text="${success}"></div>
+
+    <div class="history-message error-message"
+         th:if="${fail}" th:text="${fail}"></div>
+
+    <!-- Page Header -->
+    <section class="history-header">
+
+        <div class="history-heading">
+            <div class="history-breadcrumb">
+                <span>Inventory</span>
+                <span class="breadcrumb-separator">/</span>
+                <span class="active">Stock History</span>
+            </div>
+
+            <h1>Stock History</h1>
+
+            <p>
+                Track every inventory movement, monitor stock changes
+                and review transaction activities.
+            </p>
+        </div>
+
+        <a th:href="@{/product/view}" class="history-back-btn">
+            <span>&larr;</span>
+            Back to Inventory
+        </a>
+
+    </section>
+
+
+    <!-- Summary -->
+<!--    <section class="history-summary">-->
+
+<!--        <div class="summary-card">-->
+<!--            <div class="summary-icon records-icon">▤</div>-->
+
+<!--            <div class="summary-content">-->
+<!--                <span class="summary-label">Total Records</span>-->
+<!--                <h2 th:text="${records}">0</h2>-->
+<!--                <span class="summary-description">-->
+<!--                    Stock movement entries-->
+<!--                </span>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="summary-card">-->
+<!--            <div class="summary-icon activity-icon">↗</div>-->
+
+<!--            <div class="summary-content">-->
+<!--                <span class="summary-label">Activity Tracking</span>-->
+<!--                <h2>Live Log</h2>-->
+<!--                <span class="summary-description">-->
+<!--                    Recorded inventory activities-->
+<!--                </span>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="summary-card">-->
+<!--            <div class="summary-icon audit-icon">✓</div>-->
+
+<!--            <div class="summary-content">-->
+<!--                <span class="summary-label">Audit History</span>-->
+<!--                <h2>Available</h2>-->
+<!--                <span class="summary-description">-->
+<!--                    Transaction details and user records-->
+<!--                </span>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--    </section>-->
+
+
+    <!-- Filter Section -->
+    <section class="history-filter panel">
+
+        <div class="filter-heading">
+            <div>
+                <h3>Filter Transactions</h3>
+                <p>Find stock movements using product and date range.</p>
+            </div>
+
+            <span class="filter-icon">☷</span>
+        </div>
+
+        <form th:action="@{/product/history}"
+              method="get"
+              class="history-filter-form">
+
+            <div class="filter-field product-field">
+                <label for="productId">Product</label>
+
+                <select id="productId" name="productId">
+                    <option value="">All Products</option>
+
+                    <option th:each="p : ${products}"
+                            th:value="${p.id}"
+                            th:text="${p.name}"
+                            th:selected="${p.id == productId}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="from">From Date</label>
+
+                <input id="from"
+                       type="date"
+                       name="from"
+                       th:value="${from}">
+            </div>
+
+            <div class="filter-field">
+                <label for="to">To Date</label>
+
+                <input id="to"
+                       type="date"
+                       name="to"
+                       th:value="${to}">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="history-search-btn">
+                    <span>⌕</span>
+                    Apply Filters
+                </button>
+
+                <a th:href="@{/product/history}"
+                   class="history-clear-btn">
+                    Reset
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- History Table -->
+    <section class="history-table-section panel">
+
+        <div class="table-section-header">
+
+            <div>
+                <h3>Transaction History</h3>
+                <p>A detailed overview of all stock movements.</p>
+            </div>
+
+            <div class="record-count">
+                <span class="status-dot"></span>
+                <span th:text="${records} + ' Records'">0 Records</span>
+            </div>
+
+        </div>
+
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                <tr>
+                    <th>DATE &amp; TIME</th>
+                    <th>PRODUCT</th>
+                    <th>MOVEMENT TYPE</th>
+                    <th class="text-right">QUANTITY CHANGE</th>
+                    <th class="text-right">STOCK BALANCE</th>
+                    <th>REFERENCE</th>
+                    <th>NOTES</th>
+                    <th>CREATED BY</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <!-- Empty State -->
+                <tr th:if="${#lists.isEmpty(movements)}">
+                    <td colspan="8" class="empty-state">
+
+                        <div class="empty-icon">▤</div>
+
+                        <h3>No Stock History Found</h3>
+
+                        <p>
+                            No inventory transactions match your
+                            selected filters.
+                        </p>
+
+                        <a th:href="@{/product/history}"
+                           class="history-clear-btn">
+                            Clear Filters
+                        </a>
+
+                    </td>
+                </tr>
+
+
+                <!-- Transaction Rows -->
+                <tr th:each="m : ${movements}">
+
+                    <td>
+                        <div class="date-cell">
+                            <span class="date-main"
+                                  th:text="${#temporals.format(m.createdAt, 'dd MMM yyyy')}">
+                            </span>
+
+                            <span class="date-time"
+                                  th:text="${#temporals.format(m.createdAt, 'HH:mm')}">
+                            </span>
+                        </div>
+                    </td>
+
+
+                    <td>
+                        <div class="product-cell">
+                            <div class="product-avatar">
+                                <span th:text="${#strings.substring(m.product.name, 0, 1)}">
+                                    P
+                                </span>
+                            </div>
+
+                            <span class="product-name"
+                                  th:text="${m.product.name}">
+                            </span>
+                        </div>
+                    </td>
+
+
+                    <td>
+                        <span class="movement-badge"
+                              th:classappend="${m.quantityChange > 0}
+                              ? ' movement-in' : ' movement-out'"
+                              th:text="${m.type.label}">
+                        </span>
+                    </td>
+
+
+                    <td class="text-right">
+                        <span class="quantity-change"
+                              th:classappend="${m.quantityChange > 0}
+                              ? ' quantity-positive' : ' quantity-negative'"
+                              th:text="${m.quantityChange > 0
+                              ? '+' + m.quantityChange : m.quantityChange}">
+                        </span>
+                    </td>
+
+
+                    <td class="text-right">
+                        <span class="balance-value"
+                              th:text="${m.balanceAfter}">
+                        </span>
+                    </td>
+
+
+                    <td>
+                        <span class="reference-value"
+                              th:text="${m.reference != null
+                              ? m.reference : '-'}">
+                        </span>
+                    </td>
+
+
+                    <td>
+                        <span class="note-value"
+                              th:text="${m.note != null
+                              ? m.note : '-'}"
+                              th:title="${m.note}">
+                        </span>
+                    </td>
+
+
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">U</div>
+
+                            <span th:text="${m.createdBy != null
+                            ? m.createdBy : '-'}">
+                            </span>
+                        </div>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+        <div class="history-pagination" th:if="${total > 1}">
+
+            <div class="pagination-info">
+                Showing page
+                <strong th:text="${page + 1}">1</strong>
+                of
+                <strong th:text="${total}">1</strong>
+            </div>
+
+            <div class="pagination-actions">
+
+                <a class="pagination-btn"
+                   th:if="${page > 0}"
+                   th:href="@{/product/history(
+                   productId=${productId},
+                   from=${from},
+                   to=${to},
+                   page=${page - 1})}">
+
+                    &larr; Previous
+
+                </a>
+
+                <span class="current-page"
+                      th:text="${page + 1}">
+                </span>
+
+                <a class="pagination-btn"
+                   th:if="${page + 1 < total}"
+                   th:href="@{/product/history(
+                   productId=${productId},
+                   from=${from},
+                   to=${to},
+                   page=${page + 1})}">
+
+                    Next &rarr;
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer class="history-footer">
+        <span>Azhar Ledger</span>
+        <span>Inventory Management &bull; Stock Audit Trail</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

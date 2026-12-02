@@ -15,11 +15,9 @@
     <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
 
     <div class="page-head">
-        <div class="title-block">
-            <h2>Inventory <small class="muted" th:text="'(' + ${#lists.size(productList)} + ' items)'"></small></h2>
-            <p class="subtitle">Track stock levels at a glance. Low-stock items are flagged in red.</p>
-        </div>
-        <div class="actions">
+        <h2>Inventory <small class="muted" th:text="'(' + ${#lists.size(productList)} + ' items)'"></small></h2>
+        <div>
+            <a th:href="@{/product/history}" class="btn gray">Stock history</a>
             <a th:href="@{/product/add}" class="btn">+ Add Product</a>
         </div>
     </div>
@@ -27,14 +25,7 @@
     <section class="panel">
         <div class="table-wrap">
             <table>
-                <thead>
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Item</th>
-                    <th scope="col">Pieces in stock</th>
-                    <th scope="col">Actions</th>
-                </tr>
-                </thead>
+                <thead><tr><th>#</th><th>Item</th><th>Pieces in stock</th><th>Actions</th></tr></thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(productList)}">
                     <td colspan="4">No products yet. <a th:href="@{/product/add}">Add one</a>.</td>
@@ -43,10 +34,12 @@
                     <td th:text="${p.id}"></td>
                     <td th:text="${p.name}"></td>
                     <td>
-                        <span class="pill" th:classappend="${p.quantity <= 5} ? 'pill-off' : 'pill-ok'"
-                              th:text="${p.quantity}"></span>
+                <span class="pill" th:classappend="${p.quantity <= 5} ? 'pill-off' : 'pill-ok'"
+                      th:text="${p.quantity}"></span>
                     </td>
                     <td>
+                        <a class="btn small" th:href="@{/product/stock/{id}(id=${p.id})}">+ Stock</a>
+                        <a class="btn small gray" th:href="@{/product/history(productId=${p.id})}">History</a>
                         <a class="btn small gray" th:href="@{/product/edit/{id}(id=${p.id})}">Edit</a>
                         <form th:action="@{/product/delete/{id}(id=${p.id})}" method="post"
                               style="display:inline" sec:authorize="hasRole('ADMIN')"
@@ -62,8 +55,6 @@
 </main>
 </body>
 </html>
-
-
 
 
 
@@ -99,14 +90,26 @@
 <!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
 
 <!--    <div class="page-head">-->
-<!--        <h2>Inventory <small class="muted" th:text="'(' + ${#lists.size(productList)} + ' items)'"></small></h2>-->
-<!--        <a th:href="@{/product/add}" class="btn">+ Add Product</a>-->
+<!--        <div class="title-block">-->
+<!--            <h2>Inventory <small class="muted" th:text="'(' + ${#lists.size(productList)} + ' items)'"></small></h2>-->
+<!--            <p class="subtitle">Track stock levels at a glance. Low-stock items are flagged in red.</p>-->
+<!--        </div>-->
+<!--        <div class="actions">-->
+<!--            <a th:href="@{/product/add}" class="btn">+ Add Product</a>-->
+<!--        </div>-->
 <!--    </div>-->
 
 <!--    <section class="panel">-->
 <!--        <div class="table-wrap">-->
 <!--            <table>-->
-<!--                <thead><tr><th>#</th><th>Item</th><th>Pieces in stock</th><th>Actions</th></tr></thead>-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th scope="col">#</th>-->
+<!--                    <th scope="col">Item</th>-->
+<!--                    <th scope="col">Pieces in stock</th>-->
+<!--                    <th scope="col">Actions</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
 <!--                <tbody>-->
 <!--                <tr th:if="${#lists.isEmpty(productList)}">-->
 <!--                    <td colspan="4">No products yet. <a th:href="@{/product/add}">Add one</a>.</td>-->
@@ -115,8 +118,8 @@
 <!--                    <td th:text="${p.id}"></td>-->
 <!--                    <td th:text="${p.name}"></td>-->
 <!--                    <td>-->
-<!--                <span class="pill" th:classappend="${p.quantity <= 5} ? 'pill-off' : 'pill-ok'"-->
-<!--                      th:text="${p.quantity}"></span>-->
+<!--                        <span class="pill" th:classappend="${p.quantity <= 5} ? 'pill-off' : 'pill-ok'"-->
+<!--                              th:text="${p.quantity}"></span>-->
 <!--                    </td>-->
 <!--                    <td>-->
 <!--                        <a class="btn small gray" th:href="@{/product/edit/{id}(id=${p.id})}">Edit</a>-->
@@ -134,3 +137,4 @@
 <!--</main>-->
 <!--</body>-->
 <!--</html>-->
+

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -6,89 +7,569 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Shop Ledger - Azhar Ledger</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/ledger-view.css}">
 </head>
 <body>
+
 <header th:replace="~{layout/nav :: nav('ledger')}"></header>
 
-<main class="container">
+<main class="container shop-ledger-page">
+
+    <!-- Messages -->
     <div class="msg ok" th:if="${success}" th:text="${success}"></div>
     <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
 
-    <div class="page-head">
-        <div>
-            <h2 th:text="${shop.name}">Shop</h2>
-            <div class="muted" th:text="${shop.address} + (${shop.phone} != null ? '  |  ' + ${shop.phone} : '')"></div>
-        </div>
-        <div>
-            <a th:href="@{/ledger}" class="btn gray small">&larr; All shops</a>
-            <a th:href="@{/ledger/add(shopId=${shop.id})}" class="btn">+ New Entry</a>
-        </div>
-    </div>
+    <!-- Page Header -->
+    <section class="shop-ledger-header">
+        <div class="shop-heading-content">
+            <span class="page-eyebrow">LEDGER MANAGEMENT</span>
 
-    <div class="stats">
-        <div class="stat"><span>Opening balance</span><strong th:text="${#numbers.formatDecimal(opening,1,'COMMA',2,'POINT')}"></strong></div>
-        <div class="stat"><span>Total billed</span><strong th:text="${#numbers.formatDecimal(billed,1,'COMMA',2,'POINT')}"></strong></div>
-        <div class="stat"><span>Payment received</span><strong th:text="${#numbers.formatDecimal(received,1,'COMMA',2,'POINT')}"></strong></div>
-        <div class="stat"><span>Balance due</span>
-            <strong th:classappend="${balance.signum() > 0} ? 'due' : 'clear'"
-                    th:text="${#numbers.formatDecimal(balance,1,'COMMA',2,'POINT')}"></strong></div>
-        <div class="stat"><span>Total personal cut</span>
-            <strong th:text="${#numbers.formatDecimal(cutTotal,1,'COMMA',2,'POINT')}"></strong></div>
-    </div>
+            <h2 th:text="${shop.name}">Shop Name</h2>
 
-    <section class="panel">
-        <form th:action="@{/ledger/shop/{id}(id=${shop.id})}" method="get" class="row-filter">
-            <div><label for="from">From</label><input id="from" type="date" name="from" th:value="${from}"></div>
-            <div><label for="to">To</label><input id="to" type="date" name="to" th:value="${to}"></div>
-            <button type="submit">Filter</button>
-            <a th:href="@{/ledger/shop/{id}(id=${shop.id})}" class="btn gray">Clear</a>
+            <p class="shop-contact-info">
+                <span th:text="${shop.address}">Shop Address</span>
+                <span th:if="${shop.phone != null and !#strings.isEmpty(shop.phone)}">
+                    <span class="contact-separator">•</span>
+                    <span th:text="${shop.phone}"></span>
+                </span>
+            </p>
+        </div>
+
+        <div class="shop-header-actions">
+            <a th:href="@{/ledger}" class="btn gray shop-action-btn">
+                &larr; All Shops
+            </a>
+
+            <a th:href="@{/ledger/add(shopId=${shop.id})}"
+               class="btn shop-action-btn primary-action">
+                <span>+</span> New Entry
+            </a>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="shop-ledger-stats">
+
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon opening-icon">OB</div>
+            <div class="shop-stat-info">
+                <span>Opening Balance</span>
+                <strong th:text="${#numbers.formatDecimal(opening,1,'COMMA',2,'POINT')}">
+                    0.00
+                </strong>
+            </div>
+        </div>
+
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon billed-icon">TB</div>
+            <div class="shop-stat-info">
+                <span>Total Billed</span>
+                <strong th:text="${#numbers.formatDecimal(billed,1,'COMMA',2,'POINT')}">
+                    0.00
+                </strong>
+            </div>
+        </div>
+
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon received-icon">PR</div>
+            <div class="shop-stat-info">
+                <span>Payment Received</span>
+                <strong th:text="${#numbers.formatDecimal(received,1,'COMMA',2,'POINT')}">
+                    0.00
+                </strong>
+            </div>
+        </div>
+
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon balance-icon">BD</div>
+            <div class="shop-stat-info">
+                <span>Balance Due</span>
+                <strong th:classappend="${balance.signum() > 0} ? ' due' : ' clear'"
+                        th:text="${#numbers.formatDecimal(balance,1,'COMMA',2,'POINT')}">
+                    0.00
+                </strong>
+            </div>
+        </div>
+
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon cut-icon">PC</div>
+            <div class="shop-stat-info">
+                <span>Total Personal Cut</span>
+                <strong th:text="${#numbers.formatDecimal(cutTotal,1,'COMMA',2,'POINT')}">
+                    0.00
+                </strong>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Search / Filter Section -->
+    <section class="shop-filter-card">
+
+        <div class="shop-filter-heading">
+<!--            <div>-->
+<!--                <h3>Filter Ledger Entries</h3>-->
+<!--                <p>Choose a date range to view transactions for this shop.</p>-->
+<!--            </div>-->
+            <span class="filter-label">DATE FILTER</span>
+        </div>
+
+        <form th:action="@{/ledger/shop/{id}(id=${shop.id})}"
+              method="get"
+              class="shop-filter-form">
+
+            <div class="shop-filter-fields">
+
+                <div class="shop-filter-field">
+                    <label for="from">From Date</label>
+                    <input id="from"
+                           type="date"
+                           name="from"
+                           th:value="${from}">
+                </div>
+
+                <div class="shop-filter-field">
+                    <label for="to">To Date</label>
+                    <input id="to"
+                           type="date"
+                           name="to"
+                           th:value="${to}">
+                </div>
+
+                <div class="shop-filter-actions">
+                    <button type="submit" class="shop-apply-filter">
+                        <span>⌕</span> Apply Filter
+                    </button>
+
+                    <a th:href="@{/ledger/shop/{id}(id=${shop.id})}"
+                       class="shop-reset-filter">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
         </form>
     </section>
 
-    <section class="panel">
-        <div class="table-wrap">
-            <table class="ledger">
+    <!-- Ledger Table -->
+
+    <!-- Ledger Table -->
+    <section class="shop-ledger-table-card">
+
+        <div class="shop-table-heading">
+            <div>
+<!--                <span class="table-eyebrow">FINANCIAL RECORDS</span>-->
+                <h3>Transaction History</h3>
+<!--                <p>Complete record of shop transactions and payments.</p>-->
+            </div>
+
+            <div class="table-record-label">
+                <span class="record-indicator"></span>
+                Ledger Entries
+            </div>
+        </div>
+
+        <div class="shop-ledger-table-wrap">
+
+            <table class="shop-ledger-table">
+
                 <thead>
                 <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Item</th>
-                    <th scope="col" class="num">Rate</th>
-                    <th scope="col" class="num">Cut</th>
-                    <th scope="col" class="num">Pcs</th>
-                    <th scope="col" class="num">Subtotal</th>
-                    <th scope="col" class="num">Received</th>
-                    <th scope="col" class="num">Balance</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">DATE</th>
+                    <th scope="col">DESCRIPTION</th>
+                    <th scope="col">ITEM</th>
+                    <th scope="col" class="num">PCS</th>
+                    <th scope="col" class="num">RATE</th>
+                    <th scope="col" class="num">CUT</th>
+<!--                    <th scope="col" class="num">PCS</th>-->
+                    <th scope="col" class="num">SUBTOTAL</th>
+                    <th scope="col" class="num">RECEIVED</th>
+                    <th scope="col" class="num">BALANCE</th>
+                    <th scope="col" class="action-heading">ACTIONS</th>
                 </tr>
                 </thead>
+
                 <tbody>
-                <tr th:if="${#lists.isEmpty(entries)}"><td colspan="9">No entries.</td></tr>
-                <tr th:each="e, iter : ${entries}">
-                    <td th:text="${#temporals.format(e.entryDate, 'dd MMM yyyy')}"></td>
-                    <td th:text="${e.description}"></td>
-                    <td th:text="${e.product != null ? e.product.name : '-'}"></td>
-                    <td class="num" th:text="${e.pieceQuantity > 0 ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT') : '-'}"></td>
-                    <td class="num"
-                        th:text="${e.pieceQuantity > 0 ? #numbers.formatDecimal(e.personalCut,1,'COMMA',2,'POINT') : '-'}"></td>
-                    <td class="num" th:text="${e.pieceQuantity}"></td>
-                    <td class="num" th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}"></td>
-                    <td class="num" th:text="${#numbers.formatDecimal(e.paymentReceived,1,'COMMA',2,'POINT')}"></td>
-                    <td class="num" th:classappend="${running[iter.index].signum() > 0} ? 'due' : 'clear'"
-                        th:text="${#numbers.formatDecimal(running[iter.index],1,'COMMA',2,'POINT')}"></td>
-                    <td>
-                        <a class="btn small gray" th:href="@{/ledger/edit/{id}(id=${e.id})}">Edit</a>
-                        <form th:action="@{/ledger/delete/{id}(id=${e.id})}" method="post" style="display:inline"
-                              sec:authorize="hasRole('ADMIN')"
-                              onsubmit="return confirm('Delete this entry? Its pieces return to inventory.')">
-                            <button type="submit" class="small danger">Delete</button>
-                        </form>
+
+                <tr th:if="${#lists.isEmpty(entries)}">
+                    <td colspan="10" class="shop-empty-state">
+
+                        <div class="empty-state-icon">📋</div>
+
+                        <strong>No transactions found</strong>
+
+                        <span>
+                        There are no ledger entries for the selected period.
+                    </span>
+
                     </td>
                 </tr>
+
+                <tr th:each="e, iter : ${entries}">
+
+                    <td>
+                    <span class="ledger-date"
+                          th:text="${#temporals.format(e.entryDate, 'dd MMM yyyy')}">
+                    </span>
+                    </td>
+
+                    <td>
+                    <span class="ledger-description"
+                          th:text="${e.description}">
+                    </span>
+                    </td>
+
+                    <td>
+                    <span class="ledger-item"
+                          th:text="${e.product != null ? e.product.name : '-'}">
+                    </span>
+                    </td>
+
+                    <td class="num pieces-cell"
+                        th:text="${e.pieceQuantity}">
+                    </td>
+
+                    <td class="num financial-cell"
+                        th:text="${e.pieceQuantity > 0 ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT') : '-'}">
+                    </td>
+
+                    <td class="num cut-cell"
+                        th:text="${e.pieceQuantity > 0 ? #numbers.formatDecimal(e.personalCut,1,'COMMA',2,'POINT') : '-'}">
+                    </td>
+
+<!--                    <td class="num pieces-cell"-->
+<!--                        th:text="${e.pieceQuantity}">-->
+<!--                    </td>-->
+
+                    <td class="num subtotal-cell"
+                        th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}">
+                    </td>
+
+                    <td class="num received-cell"
+                        th:text="${#numbers.formatDecimal(e.paymentReceived,1,'COMMA',2,'POINT')}">
+                    </td>
+
+                    <td class="num">
+                    <span class="ledger-balance"
+                          th:classappend="${running[iter.index].signum() > 0} ? ' balance-due' : ' balance-clear'"
+                          th:text="${#numbers.formatDecimal(running[iter.index],1,'COMMA',2,'POINT')}">
+                    </span>
+                    </td>
+
+                    <td class="shop-row-actions">
+
+                        <a class="ledger-edit-btn"
+                           th:href="@{/ledger/edit/{id}(id=${e.id})}">
+                            <span>✎</span> Edit
+                        </a>
+
+                        <form th:action="@{/ledger/delete/{id}(id=${e.id})}"
+                              method="post"
+                              sec:authorize="hasRole('ADMIN')"
+                              onsubmit="return confirm('Delete this entry? Its pieces return to inventory.')">
+
+                            <button type="submit" class="ledger-delete-btn">
+                                <span>×</span> Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
                 </tbody>
+
             </table>
+
         </div>
+
     </section>
+
+
 </main>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title>Shop Ledger - Azhar Ledger</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<header th:replace="~{layout/nav :: nav('ledger')}"></header>-->
+
+<!--<main class="container shop-ledger-page">-->
+
+<!--    &lt;!&ndash; Messages &ndash;&gt;-->
+<!--    <div class="msg ok" th:if="${success}" th:text="${success}"></div>-->
+<!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--    &lt;!&ndash; Page Header &ndash;&gt;-->
+<!--    <section class="shop-ledger-header">-->
+<!--        <div class="shop-heading-content">-->
+<!--            <span class="page-eyebrow">LEDGER MANAGEMENT</span>-->
+
+<!--            <h2 th:text="${shop.name}">Shop Name</h2>-->
+
+<!--            <p class="shop-contact-info">-->
+<!--                <span th:text="${shop.address}">Shop Address</span>-->
+<!--                <span th:if="${shop.phone != null and !#strings.isEmpty(shop.phone)}">-->
+<!--                    <span class="contact-separator">•</span>-->
+<!--                    <span th:text="${shop.phone}"></span>-->
+<!--                </span>-->
+<!--            </p>-->
+<!--        </div>-->
+
+<!--        <div class="shop-header-actions">-->
+<!--            <a th:href="@{/ledger}" class="btn gray shop-action-btn">-->
+<!--                &larr; All Shops-->
+<!--            </a>-->
+
+<!--            <a th:href="@{/ledger/add(shopId=${shop.id})}"-->
+<!--               class="btn shop-action-btn primary-action">-->
+<!--                <span>+</span> New Entry-->
+<!--            </a>-->
+<!--        </div>-->
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Statistics &ndash;&gt;-->
+<!--    <section class="shop-ledger-stats">-->
+
+<!--        <div class="shop-stat-card">-->
+<!--            <div class="shop-stat-icon opening-icon">OB</div>-->
+<!--            <div class="shop-stat-info">-->
+<!--                <span>Opening Balance</span>-->
+<!--                <strong th:text="${#numbers.formatDecimal(opening,1,'COMMA',2,'POINT')}">-->
+<!--                    0.00-->
+<!--                </strong>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="shop-stat-card">-->
+<!--            <div class="shop-stat-icon billed-icon">TB</div>-->
+<!--            <div class="shop-stat-info">-->
+<!--                <span>Total Billed</span>-->
+<!--                <strong th:text="${#numbers.formatDecimal(billed,1,'COMMA',2,'POINT')}">-->
+<!--                    0.00-->
+<!--                </strong>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="shop-stat-card">-->
+<!--            <div class="shop-stat-icon received-icon">PR</div>-->
+<!--            <div class="shop-stat-info">-->
+<!--                <span>Payment Received</span>-->
+<!--                <strong th:text="${#numbers.formatDecimal(received,1,'COMMA',2,'POINT')}">-->
+<!--                    0.00-->
+<!--                </strong>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="shop-stat-card">-->
+<!--            <div class="shop-stat-icon balance-icon">BD</div>-->
+<!--            <div class="shop-stat-info">-->
+<!--                <span>Balance Due</span>-->
+<!--                <strong th:classappend="${balance.signum() > 0} ? ' due' : ' clear'"-->
+<!--                        th:text="${#numbers.formatDecimal(balance,1,'COMMA',2,'POINT')}">-->
+<!--                    0.00-->
+<!--                </strong>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="shop-stat-card">-->
+<!--            <div class="shop-stat-icon cut-icon">PC</div>-->
+<!--            <div class="shop-stat-info">-->
+<!--                <span>Total Personal Cut</span>-->
+<!--                <strong th:text="${#numbers.formatDecimal(cutTotal,1,'COMMA',2,'POINT')}">-->
+<!--                    0.00-->
+<!--                </strong>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Search / Filter Section &ndash;&gt;-->
+<!--    <section class="shop-filter-card">-->
+
+<!--        <div class="shop-filter-heading">-->
+<!--            <div>-->
+<!--                <h3>Filter Ledger Entries</h3>-->
+<!--                <p>Choose a date range to view transactions for this shop.</p>-->
+<!--            </div>-->
+<!--            <span class="filter-label">DATE FILTER</span>-->
+<!--        </div>-->
+
+<!--        <form th:action="@{/ledger/shop/{id}(id=${shop.id})}"-->
+<!--              method="get"-->
+<!--              class="shop-filter-form">-->
+
+<!--            <div class="shop-filter-fields">-->
+
+<!--                <div class="shop-filter-field">-->
+<!--                    <label for="from">From Date</label>-->
+<!--                    <input id="from"-->
+<!--                           type="date"-->
+<!--                           name="from"-->
+<!--                           th:value="${from}">-->
+<!--                </div>-->
+
+<!--                <div class="shop-filter-field">-->
+<!--                    <label for="to">To Date</label>-->
+<!--                    <input id="to"-->
+<!--                           type="date"-->
+<!--                           name="to"-->
+<!--                           th:value="${to}">-->
+<!--                </div>-->
+
+<!--                <div class="shop-filter-actions">-->
+<!--                    <button type="submit" class="shop-apply-filter">-->
+<!--                        <span>⌕</span> Apply Filter-->
+<!--                    </button>-->
+
+<!--                    <a th:href="@{/ledger/shop/{id}(id=${shop.id})}"-->
+<!--                       class="shop-reset-filter">-->
+<!--                        Reset-->
+<!--                    </a>-->
+<!--                </div>-->
+
+<!--            </div>-->
+<!--        </form>-->
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Ledger Table &ndash;&gt;-->
+<!--    <section class="shop-ledger-table-card">-->
+
+<!--        <div class="shop-table-heading">-->
+<!--            <div>-->
+<!--                <h3>Transaction History</h3>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="table-wrap shop-ledger-table-wrap">-->
+<!--            <table class="ledger shop-ledger-table">-->
+
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th scope="col">Date</th>-->
+<!--                    <th scope="col">Description</th>-->
+<!--                    <th scope="col">Item</th>-->
+<!--                    <th scope="col" class="num">Rate</th>-->
+<!--                    <th scope="col" class="num">Cut</th>-->
+<!--                    <th scope="col" class="num">Pcs</th>-->
+<!--                    <th scope="col" class="num">Subtotal</th>-->
+<!--                    <th scope="col" class="num">Received</th>-->
+<!--                    <th scope="col" class="num">Balance</th>-->
+<!--                    <th scope="col">Actions</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+
+<!--                <tbody>-->
+
+<!--                <tr th:if="${#lists.isEmpty(entries)}">-->
+<!--                    <td colspan="10" class="shop-empty-state">-->
+<!--                        <div class="empty-state-icon">📋</div>-->
+<!--                        <strong>No transactions found</strong>-->
+<!--                        <span>There are no ledger entries for the selected period.</span>-->
+<!--                    </td>-->
+<!--                </tr>-->
+
+<!--                <tr th:each="e, iter : ${entries}">-->
+
+<!--                    <td class="transaction-date"-->
+<!--                        th:text="${#temporals.format(e.entryDate, 'dd MMM yyyy')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="transaction-description"-->
+<!--                        th:text="${e.description}">-->
+<!--                    </td>-->
+
+<!--                    <td th:text="${e.product != null ? e.product.name : '-'}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num"-->
+<!--                        th:text="${e.pieceQuantity > 0 ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT') : '-'}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num"-->
+<!--                        th:text="${e.pieceQuantity > 0 ? #numbers.formatDecimal(e.personalCut,1,'COMMA',2,'POINT') : '-'}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num"-->
+<!--                        th:text="${e.pieceQuantity}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num amount-cell"-->
+<!--                        th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num received-cell"-->
+<!--                        th:text="${#numbers.formatDecimal(e.paymentReceived,1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num"-->
+<!--                        th:classappend="${running[iter.index].signum() > 0} ? 'due' : 'clear'"-->
+<!--                        th:text="${#numbers.formatDecimal(running[iter.index],1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="shop-row-actions">-->
+
+<!--                        <a class="btn small gray"-->
+<!--                           th:href="@{/ledger/edit/{id}(id=${e.id})}">-->
+<!--                            Edit-->
+<!--                        </a>-->
+
+<!--                        <form th:action="@{/ledger/delete/{id}(id=${e.id})}"-->
+<!--                              method="post"-->
+<!--                              style="display:inline"-->
+<!--                              sec:authorize="hasRole('ADMIN')"-->
+<!--                              onsubmit="return confirm('Delete this entry? Its pieces return to inventory.')">-->
+
+<!--                            <button type="submit" class="small danger">-->
+<!--                                Delete-->
+<!--                            </button>-->
+
+<!--                        </form>-->
+
+<!--                    </td>-->
+
+<!--                </tr>-->
+
+<!--                </tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+<!--    </section>-->
+
+<!--</main>-->
+<!--</body>-->
+<!--</html>-->
+
+

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Stock - Azhar Ledger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/nav :: nav('products')}"></header>
+
+<main class="container">
+    <section class="panel form-card">
+        <h3>Add Stock</h3>
+        <p class="form-subtitle">
+            <strong th:text="${product.name}"></strong> &middot;
+            currently <strong th:text="${product.quantity}"></strong> pcs in stock
+        </p>
+        <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+        <form th:object="${form}" th:action="@{/product/stock}" method="post">
+            <input type="hidden" th:field="*{productId}">
+
+            <label for="quantity">Pieces to add</label>
+            <input th:field="*{quantity}" type="number" min="1" step="1" autofocus>
+            <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+
+            <label for="note">Note (optional, e.g. supplier or bill no.)</label>
+            <input th:field="*{note}" maxlength="255">
+            <div class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Add to stock</button>
+                <a th:href="@{/product/view}" class="btn gray">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

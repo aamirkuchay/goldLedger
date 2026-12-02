@@ -30,6 +30,7 @@ public class DashboardController {
         model.addAttribute("userCount", admin ? userRepository.count() : null);
         model.addAttribute("productCount", productRepository.count());
         model.addAttribute("entryCount", entryRepository.count());
+
         return "dashboard";
     }
 }

@@ -72,6 +72,26 @@
             </div>
         </a>
 
+
+
+        <!-- SUMMARY (inventory) TILE -->
+        <a th:href="@{/ledger/summary}" class="tile tile-product">
+            <div class="tile-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>
+                </svg>
+            </div>
+            <div class="tile-body">
+                <h2>Summary</h2>
+                <p>Overall summary of whole ledgers</p>
+            </div>
+            <div class="tile-foot">
+                <span class="tile-count" th:text="${productCount} + ' items'">0 items</span>
+                <span class="tile-go">Open &rarr;</span>
+            </div>
+        </a>
+
         <!-- USERS TILE (admin) -->
         <a th:if="${admin}" th:href="@{/user/view}" class="tile tile-user">
             <div class="tile-icon">

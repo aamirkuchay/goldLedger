@@ -1,5 +1,6 @@
 package com.ledger.controller;
 
+import com.ledger.dto.LedgerSummaryDto;
 import com.ledger.entity.LedgerEntry;
 import com.ledger.entity.Shop;
 import com.ledger.exception.BusinessException;
@@ -31,9 +32,15 @@ public class LedgerController {
     @Autowired ProductRepository productRepository;
 
     // ---------- 1. choose a shop (with totals) ----------
+
     @GetMapping
-    public String shops(Model model) {
+    public String shops(@RequestParam(required = false) String q, Model model) {
+        String term = q == null ? "" : q.trim().toLowerCase();
+
         List<Shop> shops = new ArrayList<>(shopRepository.findAll());
+        if (!term.isEmpty()) {
+            shops.removeIf(s -> s.getName() == null || !s.getName().toLowerCase().contains(term));
+        }
         shops.sort(Comparator.comparing(Shop::getName, String.CASE_INSENSITIVE_ORDER));
 
         Map<Long, BigDecimal> billed = new HashMap<>(), received = new HashMap<>(),
@@ -44,11 +51,15 @@ public class LedgerController {
             cut.put(s.getId(), BigDecimal.ZERO);
         }
         for (Object[] r : entryRepository.totalsPerShop()) {
-            billed.put((Long) r[0], (BigDecimal) r[1]);
-            received.put((Long) r[0], (BigDecimal) r[2]);
+            if (billed.containsKey((Long) r[0])) {          // only shops that matched the search
+                billed.put((Long) r[0], (BigDecimal) r[1]);
+                received.put((Long) r[0], (BigDecimal) r[2]);
+            }
         }
         for (Object[] r : entryRepository.totalCutPerShop()) {
-            cut.put((Long) r[0], (BigDecimal) r[1]);
+            if (cut.containsKey((Long) r[0])) {
+                cut.put((Long) r[0], (BigDecimal) r[1]);
+            }
         }
         for (Shop s : shops) balance.put(s.getId(), billed.get(s.getId()).subtract(received.get(s.getId())));
 
@@ -57,6 +68,7 @@ public class LedgerController {
         model.addAttribute("received", received);
         model.addAttribute("balance", balance);
         model.addAttribute("cut", cut);
+        model.addAttribute("q", q == null ? "" : q.trim());
         return "ledger/ledgerShops";
     }
 
@@ -186,6 +198,26 @@ public class LedgerController {
             return "redirect:/ledger";
         }
     }
+
+
+
+    @GetMapping("/summary")
+    public String view(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                       Model model) {
+        LedgerSummaryDto summary;
+        try {
+            summary = ledgerService.getSummary(from, to);
+        } catch (BusinessException e) {
+            model.addAttribute("fail", e.getMessage());
+            summary = ledgerService.getSummary(null, null);   // fall back to all dates
+        }
+        model.addAttribute("summary", summary);
+        return "summary/summaryView";
+    }
+
+
+
 
     // ---------- helpers ----------
     private void prepareForm(Model model, Shop shop, Long productId, boolean edit) {
