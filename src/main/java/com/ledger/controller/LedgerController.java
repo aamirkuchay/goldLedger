@@ -125,12 +125,6 @@ public class LedgerController {
                     nz(s.getOpeningPending()).add(billed.get(s.getId())).subtract(received.get(s.getId()))
             );
         }
-//        for (Shop s : shops) {
-//            balance.put(
-//                    s.getId(),
-//                    billed.get(s.getId()).subtract(received.get(s.getId()))
-//            );
-//        }
 
         model.addAttribute("shopList", shops);
         model.addAttribute("billed", billed);
@@ -278,22 +272,6 @@ public class LedgerController {
             return "redirect:/ledger";
         }
     }
-
-
-//    @GetMapping("/summary")
-//    public String view(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-//                       Model model) {
-//        LedgerSummaryDto summary;
-//        try {
-//            summary = ledgerService.getSummary(from, to);
-//        } catch (BusinessException e) {
-//            model.addAttribute("fail", e.getMessage());
-//            summary = ledgerService.getSummary(null, null);   // fall back to all dates
-//        }
-//        model.addAttribute("summary", summary);
-//        return "summary/summaryView";
-//    }
 
 
     @GetMapping("/summary")
