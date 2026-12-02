@@ -114,6 +114,7 @@ public class ShopController {
         existing.setName(shop.getName());          // copy fields so createdAt is kept
         existing.setAddress(shop.getAddress());
         existing.setPhone(shop.getPhone());
+        existing.setOpeningPending(shop.getOpeningPending());
         shopRepository.save(existing);
 
         redirect.addFlashAttribute("success", "Shop updated successfully");

@@ -100,25 +100,20 @@
    STATISTICS CARDS
 ===================================================== */
 
+
 .shop-ledger-stats {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
     margin-bottom: 24px;
 }
 
 .shop-stat-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     min-width: 0;
-    padding: 17px 14px;
-    background: #fff;
-    border: 1px solid var(--ledger-border);
-    border-radius: 11px;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
-    transition: .2s ease;
+    padding: 17px 10px;
+    gap: 8px;
 }
+
 
 .shop-stat-card:hover {
     transform: translateY(-3px);
@@ -162,12 +157,29 @@
     background: #fff0f5;
 }
 
+
 .shop-stat-info {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+    flex: 1;
     min-width: 0;
 }
+
+.shop-stat-info strong {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: #26344a;
+    font-size: clamp(10px, 1vw, 14px);
+    font-weight: 750;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+}
+
 
 .shop-stat-info span {
     color: #8793a5;
@@ -751,7 +763,17 @@
     }
 
     .shop-stat-card {
-        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+        padding: 17px 14px;
+        background: #fff;
+        border: 1px solid var(--ledger-border);
+        border-radius: 11px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+        transition: .2s ease;
     }
 
     .shop-filter-card {
@@ -781,3 +803,33 @@
     }
 
 }
+
+
+
+
+.shop-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+}
+
+.shop-stat-info span {
+    color: #8793a5;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.shop-stat-info strong {
+    display: block;
+    overflow: visible;
+    color: #26344a;
+    font-size: 15px;
+    font-weight: 750;
+    white-space: nowrap;
+    text-overflow: clip;
+    font-variant-numeric: tabular-nums;
+}
+

@@ -413,6 +413,7 @@
 
                 <input type="hidden" th:field="*{id}">
 
+
                 <!-- Shop Name -->
                 <div class="form-group">
                     <label for="name">Shop name</label>
@@ -439,6 +440,11 @@
                            placeholder="e.g., +1 (555) 000-0000">
                     <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
                 </div>
+
+                <label for="openingPending">Opening pending amount (optional)</label>
+                <input th:field="*{openingPending}" type="number" min="0" step="0.01">
+                <div class="field-error" th:if="${#fields.hasErrors('openingPending')}" th:errors="*{openingPending}"></div>
+
 
                 <!-- Actions -->
                 <div class="form-actions">

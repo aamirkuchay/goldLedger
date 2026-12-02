@@ -1,0 +1,679 @@
+
+/* =====================================================
+   AZHAR LEDGER — ALL SHOPS
+   Enterprise Financial Dashboard UI
+===================================================== */
+
+.all-ledger-page {
+    width: 100%;
+    max-width: 1700px;
+    margin: 0 auto;
+    padding: 34px 30px 50px;
+    box-sizing: border-box;
+    color: #172033;
+}
+
+/* ---------------- HEADER ---------------- */
+
+.all-ledger-header {
+    margin-bottom: 27px;
+}
+
+.all-header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.all-eyebrow {
+    display: block;
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+}
+
+.all-ledger-header h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 29px;
+    line-height: 1.25;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.all-header-content p {
+    margin: 8px 0 0;
+    color: #7b8798;
+    font-size: 13px;
+}
+
+.all-header-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 17px;
+    border-radius: 8px;
+    background: #1e40af;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(30, 64, 175, .15);
+    transition: background .2s, transform .2s;
+}
+
+.all-header-action:hover {
+    background: #1e3a8a;
+    transform: translateY(-1px);
+    color: #fff;
+}
+
+.all-header-action span {
+    font-size: 20px;
+    font-weight: 400;
+}
+
+/* ---------------- FEEDBACK ---------------- */
+
+.all-ledger-page .msg {
+    margin-bottom: 18px;
+    border-radius: 8px;
+}
+
+/* ---------------- SEARCH ---------------- */
+
+.all-ledger-filter {
+    padding: 17px 19px;
+    margin-bottom: 22px;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 10px;
+}
+
+.all-shop-search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.all-search-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.all-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8491a3;
+    font-size: 22px;
+    pointer-events: none;
+}
+
+.all-search-input-wrap input {
+    width: 100%;
+    height: 43px;
+    padding: 0 14px 0 43px;
+    border: 1px solid #e1e7ef;
+    border-radius: 7px;
+    background: #fafbfd;
+    color: #172033;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    transition: all .2s ease;
+}
+
+.all-search-input-wrap input::placeholder {
+    color: #a0aaba;
+}
+
+.all-search-input-wrap input:focus {
+    background: #fff;
+    border-color: #5279db;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+}
+
+.all-search-button {
+    height: 43px;
+    padding: 0 23px;
+    border: none;
+    border-radius: 7px;
+    background: #1e40af;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.all-search-button:hover {
+    background: #1e3a8a;
+}
+
+.all-search-reset {
+    padding: 10px 12px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ---------------- TABLE CONTAINER ---------------- */
+
+.all-ledger-table-card {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.all-table-heading {
+    min-height: 76px;
+    padding: 17px 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid #edf0f4;
+    box-sizing: border-box;
+}
+
+.all-table-heading h3 {
+    margin: 0;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -.2px;
+}
+
+.all-table-heading p {
+    margin: 5px 0 0;
+    color: #8994a5;
+    font-size: 11px;
+}
+
+.all-record-count {
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #526176;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------------- TABLE ---------------- */
+
+.all-ledger-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible !important;
+}
+
+.all-shops-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+/* Column proportions */
+
+.all-shops-table th:nth-child(1) { width: 11%; }
+.all-shops-table th:nth-child(2) { width: 12%; }
+.all-shops-table th:nth-child(3) { width: 14%; }
+.all-shops-table th:nth-child(4) { width: 10%; }
+.all-shops-table th:nth-child(5) { width: 10%; }
+.all-shops-table th:nth-child(6) { width: 10%; }
+.all-shops-table th:nth-child(7) { width: 12%; }
+.all-shops-table th:nth-child(8) { width: 21%; }
+
+/* Table header */
+
+.all-shops-table thead th {
+    padding: 15px 8px;
+    background: #f8fafc;
+    color: #738096;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .55px;
+    line-height: 1.5;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid #e8edf3;
+    overflow-wrap: anywhere;
+}
+
+.all-shops-table thead th.num {
+    text-align: right;
+}
+
+/* Table rows */
+
+.all-shops-table tbody td {
+    padding: 16px 8px;
+    border-bottom: 1px solid #edf1f5;
+    color: #475569;
+    font-size: 11px;
+    line-height: 1.55;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    transition: background .15s;
+}
+
+.all-shops-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.all-shops-table tbody tr:hover td {
+    background: #fafcff;
+}
+
+/* Shop */
+
+.all-shops-table .all-shop-name {
+    color: #172033;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* Address */
+
+.all-shops-table .all-shop-address {
+    color: #8994a5;
+    font-size: 10px;
+}
+
+/* Financial numbers */
+
+.all-shops-table td.num {
+    text-align: right;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.4px;
+    color: #334155;
+}
+
+.all-shops-table td.shop-pending {
+    color: #64748b;
+}
+
+.all-shops-table td.all-received {
+    color: #07845c;
+}
+
+.all-shops-table td.due {
+    color: #dc4141 !important;
+    font-weight: 750;
+}
+
+.all-shops-table td.clear {
+    color: #07845c !important;
+    font-weight: 750;
+}
+
+/* ---------------- ACTIONS ---------------- */
+
+.all-shop-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.all-shop-actions .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 31px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: all .18s ease;
+}
+
+.all-shop-actions .primary-action {
+    background: #eff4ff;
+    border: 1px solid #dce7ff;
+    color: #2455bc;
+}
+
+.all-shop-actions .primary-action:hover {
+    background: #2455bc;
+    border-color: #2455bc;
+    color: #fff;
+}
+
+.all-shop-actions .gray {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+}
+
+.all-shop-actions .gray:hover {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+/* ---------------- EMPTY STATE ---------------- */
+
+.all-empty-state {
+    padding: 65px 15px !important;
+    text-align: center !important;
+}
+
+.all-empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+}
+
+.all-empty-icon {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 25px;
+}
+
+.all-empty-content strong {
+    color: #172033;
+    font-size: 14px;
+}
+
+.all-empty-content span {
+    color: #8994a5;
+    font-size: 12px;
+}
+
+.all-empty-content .btn {
+    margin-top: 5px;
+    text-decoration: none;
+}
+
+/* ---------------- PAGINATION ---------------- */
+
+.all-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 17px 12px 9px;
+    border-top: 1px solid #edf1f5;
+}
+
+.all-page-link {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e3e8ef;
+    border-radius: 6px;
+    background: #fff;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.all-page-link:hover {
+    background: #f1f5f9;
+}
+
+.all-page-link.active {
+    background: #1e40af;
+    color: #fff;
+    border-color: #1e40af;
+}
+
+.all-page-link.disabled {
+    background: #fafbfd;
+    color: #c1c9d4;
+    cursor: not-allowed;
+}
+
+.all-pagination-info {
+    padding: 9px 12px 17px;
+    text-align: center;
+    color: #8994a5;
+    font-size: 11px;
+}
+
+.all-pagination-info strong {
+    color: #475569;
+    font-weight: 700;
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1100px) {
+
+    .all-ledger-page {
+        padding: 27px 18px 40px;
+    }
+
+    .all-shops-table thead th {
+        padding: 12px 5px;
+        font-size: 8px;
+    }
+
+    .all-shops-table tbody td {
+        padding: 13px 5px;
+    }
+
+    .all-shops-table td.num {
+        font-size: 9px;
+        letter-spacing: -.5px;
+    }
+
+    .all-shop-actions {
+        gap: 4px;
+    }
+
+    .all-shop-actions .btn {
+        padding: 0 5px;
+        font-size: 9px;
+    }
+}
+
+/* =====================================================
+   MOBILE — CARD PRESENTATION
+===================================================== */
+
+@media (max-width: 700px) {
+
+    .all-ledger-page {
+        padding: 22px 13px 35px;
+    }
+
+    .all-header-content {
+        align-items: flex-start;
+    }
+
+    .all-ledger-header h2 {
+        font-size: 23px;
+    }
+
+    .all-header-content p {
+        max-width: 240px;
+        line-height: 1.6;
+    }
+
+    .all-header-action {
+        min-height: 37px;
+        padding: 0 10px;
+        font-size: 10px;
+    }
+
+    .all-ledger-filter {
+        padding: 13px;
+    }
+
+    .all-table-heading {
+        padding: 15px;
+    }
+
+    /* Turn each table row into an account card */
+
+    .all-ledger-table-wrap {
+        overflow: visible !important;
+    }
+
+    .all-shops-table,
+    .all-shops-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .all-shops-table thead {
+        display: none;
+    }
+
+    .all-shops-table tbody tr:not(:has(.all-empty-state)) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 14px;
+        margin: 12px;
+        width: auto;
+        border: 1px solid #e8edf3;
+        border-radius: 9px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .all-shops-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .all-shops-table tbody td {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        min-width: 0;
+        padding: 11px 10px;
+        border-bottom: 1px solid #f0f2f6;
+        font-size: 11px;
+        text-align: left !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .all-shops-table tbody td::before {
+        content: attr(data-label);
+        margin-bottom: 5px;
+        color: #8994a5;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+    }
+
+    .all-shops-table tbody td.all-shop-name {
+        grid-column: 1 / -1;
+        padding: 14px 12px;
+        background: #f8fafc;
+        font-size: 14px;
+    }
+
+    .all-shops-table tbody td.all-shop-name::before {
+        color: #64748b;
+    }
+
+    .all-shops-table tbody td.all-shop-address {
+        grid-column: 1 / -1;
+    }
+
+    .all-shops-table tbody td.all-shop-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 12px;
+        border-bottom: none;
+        gap: 8px;
+    }
+
+    .all-shop-actions::before {
+        display: none;
+    }
+
+    .all-shop-actions .btn {
+        min-height: 34px;
+        padding: 0 12px;
+        font-size: 10px;
+    }
+
+    .all-shops-table tbody td.num {
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .all-shops-table tbody tr:has(.all-empty-state) {
+        display: block;
+        border: none;
+        margin: 0;
+    }
+
+    .all-empty-state {
+        display: table-cell !important;
+        padding: 45px 12px !important;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .all-header-content {
+        flex-direction: column;
+    }
+
+    .all-header-action {
+        align-self: flex-start;
+    }
+
+    .all-shop-search-form {
+        flex-wrap: wrap;
+    }
+
+    .all-search-input-wrap {
+        flex-basis: 100%;
+    }
+
+    .all-search-button {
+        flex: 1;
+    }
+
+    .all-search-reset {
+        text-align: center;
+    }
+}

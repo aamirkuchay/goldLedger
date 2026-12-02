@@ -1,12 +1,16 @@
 
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>All Shops Ledger - Azhar Ledger</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
 
 <header th:replace="~{layout/nav :: nav('ledger')}"></header>
@@ -20,9 +24,7 @@
     <!-- Page Header -->
     <section class="all-ledger-header">
         <div>
-<!--            <span class="ledger-eyebrow">FINANCIAL MANAGEMENT</span>-->
             <h2>All Shops Ledger</h2>
-<!--            <p>Monitor shop transactions, payments, personal cuts and outstanding balances.</p>-->
         </div>
     </section>
 
@@ -31,15 +33,17 @@
 
         <div class="all-filter-heading">
             <div>
-                <h3>Find a Shop</h3>
+                <h3>Find a Shop Ledger</h3>
                 <p>Search using one or more words from the shop name.</p>
             </div>
-            <span class="all-filter-tag">SHOP SEARCH</span>
+
+            <span class="all-filter-tag">SHOP LEDGER SEARCH</span>
         </div>
 
         <form th:action="@{/ledger}" method="get" class="all-shop-search-form">
 
             <div class="all-search-input-wrap">
+
                 <span class="all-search-icon" aria-hidden="true">⌕</span>
 
                 <input
@@ -50,10 +54,11 @@
                         placeholder="Enter shop name or keywords..."
                         autocomplete="off"
                         aria-label="Search shops">
+
             </div>
 
             <button type="submit" class="all-search-button">
-                Search Shops
+                Search Shops Ledger
             </button>
 
             <a th:if="${q != null and !q.isEmpty()}"
@@ -61,17 +66,20 @@
                class="all-search-reset">
                 Reset
             </a>
+
         </form>
 
-        <div class="all-search-hint">
-            <span>Tip:</span> You can enter multiple words in any order.
-        </div>
+<!--        <div class="all-search-hint">-->
+<!--            <span>Tip:</span> You can enter multiple words in any order.-->
+<!--        </div>-->
+
     </section>
 
     <!-- Shops Table -->
     <section class="all-ledger-table-card">
 
         <div class="all-table-heading">
+
             <div>
                 <h3>Shop Overview</h3>
                 <p>Financial summary of all matching shops.</p>
@@ -80,15 +88,18 @@
             <a th:href="@{/shop/add}" class="all-add-shop-btn">
                 <span>+</span> Add Shop
             </a>
+
         </div>
 
         <div class="table-wrap all-ledger-table-wrap">
+
             <table class="ledger all-shops-table">
 
                 <thead>
                 <tr>
                     <th scope="col">Shop</th>
                     <th scope="col">Address</th>
+                    <th scope="col" class="num">Opening Pending Amount</th>
                     <th scope="col" class="num">Billed</th>
                     <th scope="col" class="num">Received</th>
                     <th scope="col" class="num">Personal Cut</th>
@@ -101,25 +112,30 @@
 
                 <!-- Empty State -->
                 <tr th:if="${#lists.isEmpty(shopList)}">
+
                     <td colspan="7" class="all-empty-state">
 
                         <div class="all-empty-content"
                              th:if="${q != null and !q.isEmpty()}">
 
                             <div class="all-empty-icon">⌕</div>
+
                             <strong>No shops match your search</strong>
 
                             <span th:text="|Nothing found for “${q}”.|"></span>
 
-                            <a class="btn small gray" th:href="@{/ledger}">
+                            <a class="btn small gray"
+                               th:href="@{/ledger}">
                                 Clear Search
                             </a>
+
                         </div>
 
                         <div class="all-empty-content"
                              th:unless="${q != null and !q.isEmpty()}">
 
                             <div class="all-empty-icon">⌂</div>
+
                             <strong>No shops available</strong>
 
                             <span>
@@ -129,9 +145,11 @@
                             <a class="btn small" th:href="@{/shop/add}">
                                 Add Your First Shop
                             </a>
+
                         </div>
 
                     </td>
+
                 </tr>
 
                 <!-- Shop Rows -->
@@ -141,6 +159,10 @@
 
                     <td class="all-shop-address"
                         th:text="${s.address != null and !#strings.isEmpty(s.address) ? s.address : '-'}">
+                    </td>
+
+                    <td class="num shop-pending"
+                        th:text="${s.openingPending != null ? #numbers.formatDecimal(s.openingPending, 1, 'COMMA', 2, 'POINT') : '-'}">
                     </td>
 
                     <td class="num all-amount"
@@ -177,10 +199,81 @@
                 </tr>
 
                 </tbody>
+
             </table>
+
         </div>
+
+        <!-- Pagination -->
+        <div class="all-pagination"
+             th:if="${totalPages > 1}">
+
+            <!-- Previous -->
+            <a th:if="${currentPage > 0}"
+               th:href="@{/ledger(page=${currentPage - 1}, size=${pageSize}, q=${q})}"
+               class="all-page-link">
+                &laquo; Previous
+            </a>
+
+            <span th:unless="${currentPage > 0}"
+                  class="all-page-link disabled">
+                &laquo; Previous
+            </span>
+
+            <!-- Page Numbers -->
+            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+
+                <a th:if="${i == currentPage}"
+                   th:text="${i + 1}"
+                   class="all-page-link active"
+                   aria-current="page">
+                </a>
+
+                <a th:unless="${i == currentPage}"
+                   th:href="@{/ledger(page=${i}, size=${pageSize}, q=${q})}"
+                   th:text="${i + 1}"
+                   class="all-page-link">
+                </a>
+
+            </th:block>
+
+            <!-- Next -->
+            <a th:if="${currentPage < totalPages - 1}"
+               th:href="@{/ledger(page=${currentPage + 1}, size=${pageSize}, q=${q})}"
+               class="all-page-link">
+                Next &raquo;
+            </a>
+
+            <span th:unless="${currentPage < totalPages - 1}"
+                  class="all-page-link disabled">
+                Next &raquo;
+            </span>
+
+        </div>
+
+        <!-- Pagination Information -->
+        <div class="all-pagination-info"
+             th:if="${totalItems > 0}">
+
+            Showing
+            <strong th:text="${currentPage * pageSize + 1}"></strong>
+
+            to
+
+            <strong th:text="${currentPage * pageSize + shopList.size()}"></strong>
+
+            of
+
+            <strong th:text="${totalItems}"></strong>
+
+            shops
+
+        </div>
+
     </section>
 
 </main>
+
 </body>
 </html>
+

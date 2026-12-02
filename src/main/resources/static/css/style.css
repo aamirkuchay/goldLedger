@@ -2486,6 +2486,56 @@ table.ledger tbody td.empty-state {
 
 
 
+/* Pagination */
+.all-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 15px 10px;
+}
+
+.all-page-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.all-page-link:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.all-page-link.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+.all-page-link.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.all-pagination-info {
+    text-align: center;
+    padding: 8px 15px 18px;
+    font-size: 13px;
+    color: #777;
+}
+
+
+
 
 
 

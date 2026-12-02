@@ -26,53 +26,130 @@ import java.util.*;
 @RequestMapping("/ledger")
 public class LedgerController {
 
-    @Autowired LedgerService ledgerService;
-    @Autowired LedgerEntryRepository entryRepository;
-    @Autowired ShopRepository shopRepository;
-    @Autowired ProductRepository productRepository;
+    @Autowired
+    LedgerService ledgerService;
+    @Autowired
+    LedgerEntryRepository entryRepository;
+    @Autowired
+    ShopRepository shopRepository;
+    @Autowired
+    ProductRepository productRepository;
 
     // ---------- 1. choose a shop (with totals) ----------
 
+
     @GetMapping
-    public String shops(@RequestParam(required = false) String q, Model model) {
+    public String shops(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            Model model) {
+
         String term = q == null ? "" : q.trim().toLowerCase();
 
-        List<Shop> shops = new ArrayList<>(shopRepository.findAll());
-        if (!term.isEmpty()) {
-            shops.removeIf(s -> s.getName() == null || !s.getName().toLowerCase().contains(term));
-        }
-        shops.sort(Comparator.comparing(Shop::getName, String.CASE_INSENSITIVE_ORDER));
+        // Validate pagination parameters
+        page = Math.max(page, 0);
+        size = Math.max(1, Math.min(size, 50));
 
-        Map<Long, BigDecimal> billed = new HashMap<>(), received = new HashMap<>(),
-                balance = new HashMap<>(), cut = new HashMap<>();
+        // Fetch and filter shops
+        List<Shop> allShops = new ArrayList<>(shopRepository.findAll());
+
+        if (!term.isEmpty()) {
+            allShops.removeIf(s ->
+                    s.getName() == null ||
+                            !s.getName().toLowerCase().contains(term)
+            );
+        }
+
+        // Sort shops alphabetically
+        allShops.sort(
+                Comparator.comparing(
+                        Shop::getName,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
+                )
+        );
+
+        // Calculate pagination
+        int totalItems = allShops.size();
+        int totalPages = (int) Math.ceil((double) totalItems / size);
+
+        // Prevent requesting a page outside the available range
+        if (totalPages > 0 && page >= totalPages) {
+            page = totalPages - 1;
+        }
+
+        int start = page * size;
+        int end = Math.min(start + size, totalItems);
+
+        List<Shop> shops = totalItems == 0
+                ? new ArrayList<>()
+                : new ArrayList<>(allShops.subList(start, end));
+
+        // Initialize financial maps
+        Map<Long, BigDecimal> billed = new HashMap<>();
+        Map<Long, BigDecimal> received = new HashMap<>();
+        Map<Long, BigDecimal> balance = new HashMap<>();
+        Map<Long, BigDecimal> cut = new HashMap<>();
+        Map<Long, BigDecimal> openingPendingAmount = new HashMap<>();
+
         for (Shop s : shops) {
             billed.put(s.getId(), BigDecimal.ZERO);
             received.put(s.getId(), BigDecimal.ZERO);
             cut.put(s.getId(), BigDecimal.ZERO);
         }
+
+        // Calculate billed and received amounts
         for (Object[] r : entryRepository.totalsPerShop()) {
-            if (billed.containsKey((Long) r[0])) {          // only shops that matched the search
-                billed.put((Long) r[0], (BigDecimal) r[1]);
-                received.put((Long) r[0], (BigDecimal) r[2]);
+
+            Long shopId = (Long) r[0];
+
+            if (billed.containsKey(shopId)) {
+                billed.put(shopId, (BigDecimal) r[1]);
+                received.put(shopId, (BigDecimal) r[2]);
             }
         }
+
+        // Calculate personal cuts
         for (Object[] r : entryRepository.totalCutPerShop()) {
-            if (cut.containsKey((Long) r[0])) {
-                cut.put((Long) r[0], (BigDecimal) r[1]);
+
+            Long shopId = (Long) r[0];
+
+            if (cut.containsKey(shopId)) {
+                cut.put(shopId, (BigDecimal) r[1]);
             }
         }
-        for (Shop s : shops) balance.put(s.getId(), billed.get(s.getId()).subtract(received.get(s.getId())));
+        // Calculate balances (opening pending + billed - received)
+        for (Shop s : shops) {
+            balance.put(
+                    s.getId(),
+                    nz(s.getOpeningPending()).add(billed.get(s.getId())).subtract(received.get(s.getId()))
+            );
+        }
+//        for (Shop s : shops) {
+//            balance.put(
+//                    s.getId(),
+//                    billed.get(s.getId()).subtract(received.get(s.getId()))
+//            );
+//        }
 
         model.addAttribute("shopList", shops);
         model.addAttribute("billed", billed);
         model.addAttribute("received", received);
         model.addAttribute("balance", balance);
         model.addAttribute("cut", cut);
+
         model.addAttribute("q", q == null ? "" : q.trim());
+
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalItems", totalItems);
+        model.addAttribute("pageSize", size);
+
         return "ledger/ledgerShops";
     }
 
     // ---------- 2. one shop's ledger ----------
+
     @GetMapping("/shop/{shopId}")
     public String view(@PathVariable Long shopId,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -89,7 +166,10 @@ public class LedgerController {
             to = null;
         }
 
-        BigDecimal opening = from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from));
+        // Opening = shop's opening pending + (billed - received) of all entries BEFORE the From date
+        BigDecimal opening = nz(shop.getOpeningPending())
+                .add(from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from)));
+
         List<LedgerEntry> list = entryRepository.findLedger(shopId,
                 from == null ? LocalDate.of(1900, 1, 1) : from,
                 to == null ? LocalDate.of(9999, 12, 31) : to);
@@ -100,7 +180,7 @@ public class LedgerController {
         for (LedgerEntry e : list) {
             billed = billed.add(e.getSubtotal());
             received = received.add(e.getPaymentReceived());
-            cutTotal = cutTotal.add(e.getPersonalCut());
+            cutTotal = cutTotal.add(e.getCutTotal());          // cut x pieces
             bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
             running.add(bal);
         }
@@ -111,7 +191,7 @@ public class LedgerController {
         model.addAttribute("opening", opening);
         model.addAttribute("billed", billed);
         model.addAttribute("received", received);
-        model.addAttribute("balance", bal);
+        model.addAttribute("balance", bal);                    // = opening + billed - received
         model.addAttribute("cutTotal", cutTotal);
         model.addAttribute("from", from);
         model.addAttribute("to", to);
@@ -200,7 +280,6 @@ public class LedgerController {
     }
 
 
-
     @GetMapping("/summary")
     public String view(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
@@ -217,8 +296,6 @@ public class LedgerController {
     }
 
 
-
-
     // ---------- helpers ----------
     private void prepareForm(Model model, Shop shop, Long productId, boolean edit) {
         model.addAttribute("shop", shop);
@@ -227,5 +304,7 @@ public class LedgerController {
         model.addAttribute("edit", edit);
     }
 
-    private static BigDecimal nz(BigDecimal v) { return v == null ? BigDecimal.ZERO : v; }
+    private static BigDecimal nz(BigDecimal v) {
+        return v == null ? BigDecimal.ZERO : v;
+    }
 }
