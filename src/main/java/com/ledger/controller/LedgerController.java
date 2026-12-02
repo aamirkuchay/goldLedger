@@ -280,16 +280,32 @@ public class LedgerController {
     }
 
 
+//    @GetMapping("/summary")
+//    public String view(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+//                       Model model) {
+//        LedgerSummaryDto summary;
+//        try {
+//            summary = ledgerService.getSummary(from, to);
+//        } catch (BusinessException e) {
+//            model.addAttribute("fail", e.getMessage());
+//            summary = ledgerService.getSummary(null, null);   // fall back to all dates
+//        }
+//        model.addAttribute("summary", summary);
+//        return "summary/summaryView";
+//    }
+
+
     @GetMapping("/summary")
-    public String view(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-                       Model model) {
+    public String summary(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                          Model model) {
         LedgerSummaryDto summary;
         try {
             summary = ledgerService.getSummary(from, to);
         } catch (BusinessException e) {
             model.addAttribute("fail", e.getMessage());
-            summary = ledgerService.getSummary(null, null);   // fall back to all dates
+            summary = ledgerService.getSummary(null, null);
         }
         model.addAttribute("summary", summary);
         return "summary/summaryView";

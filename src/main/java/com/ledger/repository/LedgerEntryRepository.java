@@ -40,17 +40,34 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
     List<Object[]> totalCutPerShop();
 
 
-    /** [totalBilled, totalReceived, totalCut, entryCount] for the date range, all shops */
+//    /** [totalBilled, totalReceived, totalCut, entryCount] for the date range, all shops */
+//    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+//            "coalesce(sum(e.personalCut), 0), count(e) " +
+//            "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
+//    List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+//
+//    /** [shopName, billed, received, cut] per shop for the date range */
+//    @Query("select e.shop.name, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut) " +
+//            "from LedgerEntry e where e.entryDate between :fromDate and :toDate " +
+//            "group by e.shop.id, e.shop.name order by e.shop.name")
+//    List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+
+    /** [totalBilled, totalReceived, totalCut, entryCount] inside the date range, all shops */
     @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
-            "coalesce(sum(e.personalCut), 0), count(e) " +
+            "coalesce(sum(e.personalCut * e.pieceQuantity), 0), count(e) " +
             "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
     List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
-    /** [shopName, billed, received, cut] per shop for the date range */
-    @Query("select e.shop.name, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut) " +
+    /** [shopId, billed, received, cut] per shop inside the date range */
+    @Query("select e.shop.id, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut * e.pieceQuantity) " +
             "from LedgerEntry e where e.entryDate between :fromDate and :toDate " +
-            "group by e.shop.id, e.shop.name order by e.shop.name")
+            "group by e.shop.id")
     List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
+    /** [shopId, billed - received] of everything BEFORE the date, per shop */
+    @Query("select e.shop.id, sum(e.subtotal - e.paymentReceived) from LedgerEntry e " +
+            "where e.entryDate < :before group by e.shop.id")
+    List<Object[]> shopNetBefore(@Param("before") LocalDate before);
 
 }

@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class LedgerService {
@@ -98,6 +98,34 @@ public class LedgerService {
     }
 
     /** from / to are optional. Null means no limit on that side. */
+//    @Transactional(readOnly = true)
+//    public LedgerSummaryDto getSummary(LocalDate from, LocalDate to) {
+//        if (from != null && to != null && from.isAfter(to))
+//            throw new BusinessException("'From' date must not be after 'To' date");
+//
+//        LocalDate f = from == null ? MIN : from;
+//        LocalDate t = to == null ? MAX : to;
+//
+//        LedgerSummaryDto dto = new LedgerSummaryDto();
+//        dto.setFrom(from);
+//        dto.setTo(to);
+//        dto.setShopCount(shops.count());
+//
+//        List<Object[]> rows = ledgerEntryRepository.summaryBetween(f, t);
+//        if (!rows.isEmpty()) {
+//            Object[] r = rows.get(0);
+//            dto.setBilled(money(r[0]));
+//            dto.setReceived(money(r[1]));
+//            dto.setCut(money(r[2]));
+//            dto.setEntryCount(((Number) r[3]).longValue());
+//        }
+//        for (Object[] r : ledgerEntryRepository.shopTotalsBetween(f, t)) {
+//            dto.getShops().add(new LedgerSummaryDto.ShopRow((String) r[0], money(r[1]), money(r[2]), money(r[3])));
+//        }
+//        return dto;
+//    }
+
+    /** from / to are optional. Null means no limit on that side. */
     @Transactional(readOnly = true)
     public LedgerSummaryDto getSummary(LocalDate from, LocalDate to) {
         if (from != null && to != null && from.isAfter(to))
@@ -106,10 +134,44 @@ public class LedgerService {
         LocalDate f = from == null ? MIN : from;
         LocalDate t = to == null ? MAX : to;
 
+        // per-shop totals inside the period: shopId -> [billed, received, cut]
+        Map<Long, BigDecimal[]> period = new HashMap<>();
+        for (Object[] r : ledgerEntryRepository.shopTotalsBetween(f, t)) {
+            period.put((Long) r[0], new BigDecimal[]{money(r[1]), money(r[2]), money(r[3])});
+        }
+
+        // per-shop (billed - received) before the From date: shopId -> net
+        Map<Long, BigDecimal> before = new HashMap<>();
+        if (from != null) {
+            for (Object[] r : ledgerEntryRepository.shopNetBefore(from)) {
+                before.put((Long) r[0], money(r[1]));
+            }
+        }
+
         LedgerSummaryDto dto = new LedgerSummaryDto();
         dto.setFrom(from);
         dto.setTo(to);
         dto.setShopCount(shops.count());
+
+        List<Shop> allShops = new ArrayList<>(shops.findAll());
+        allShops.sort(Comparator.comparing(Shop::getName, String.CASE_INSENSITIVE_ORDER));
+
+        BigDecimal totOpening = BigDecimal.ZERO;
+        for (Shop s : allShops) {
+            BigDecimal pending = money(s.getOpeningPending());
+            BigDecimal opening = pending.add(before.getOrDefault(s.getId(), BigDecimal.ZERO));
+            BigDecimal[] p = period.getOrDefault(s.getId(),
+                    new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO});
+
+            totOpening = totOpening.add(opening);   // every shop counts, even with no entries
+
+            // list a shop if it has entries in the period or carries a balance
+            boolean active = period.containsKey(s.getId()) || opening.signum() != 0;
+            if (active) {
+                dto.getShops().add(new LedgerSummaryDto.ShopRow(s.getName(), opening, p[0], p[1], p[2]));
+            }
+        }
+        dto.setOpening(totOpening);
 
         List<Object[]> rows = ledgerEntryRepository.summaryBetween(f, t);
         if (!rows.isEmpty()) {
@@ -119,18 +181,20 @@ public class LedgerService {
             dto.setCut(money(r[2]));
             dto.setEntryCount(((Number) r[3]).longValue());
         }
-        for (Object[] r : ledgerEntryRepository.shopTotalsBetween(f, t)) {
-            dto.getShops().add(new LedgerSummaryDto.ShopRow((String) r[0], money(r[1]), money(r[2]), money(r[3])));
-        }
         return dto;
     }
-
-    // ---------------- helpers ----------------
 
     private static BigDecimal money(Object v) {
         BigDecimal b = v == null ? BigDecimal.ZERO : new BigDecimal(v.toString());
         return b.setScale(2, RoundingMode.HALF_UP);
     }
+
+    // ---------------- helpers ----------------
+
+//    private static BigDecimal money(Object v) {
+//        BigDecimal b = v == null ? BigDecimal.ZERO : new BigDecimal(v.toString());
+//        return b.setScale(2, RoundingMode.HALF_UP);
+//    }
 
     private Product deduct(Long productId, int qty) {
         Product p = products.findByIdForUpdate(productId)
