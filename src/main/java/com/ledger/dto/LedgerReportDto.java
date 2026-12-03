@@ -61,34 +61,13 @@ public class LedgerReportDto {
         public long getEntryCount() { return entryCount; }
     }
 
-//    public static class Totals {
-//        private final BigDecimal billed, received, cut, personalCut, net;
-//        private final long shopCount, entryCount;
-//        public Totals(BigDecimal billed, BigDecimal received, BigDecimal cut,
-//                      long shopCount, long entryCount) {
-//            this.billed = billed;
-//            this.received = received;
-//            this.cut = cut;
-//            this.personalCut = cut;
-//            this.net = billed.subtract(received);
-//            this.shopCount = shopCount;
-//            this.entryCount = entryCount;
-//        }
-//        public BigDecimal getBilled() { return billed; }
-//        public BigDecimal getReceived() { return received; }
-//        public BigDecimal getCut() { return cut; }
-//        public BigDecimal getPersonalCut() { return personalCut; }
-//        public BigDecimal getNet() { return net; }
-//        public long getShopCount() { return shopCount; }
-//        public long getEntryCount() { return entryCount; }
-//    }
-
 
     public static class Row {
         private final Long id, shopId, productId;
         private final String shopName, shopAddress, entryDate, description, item, createdBy;
         private final Integer pieces;
         private final BigDecimal ratePerPiece, personalCutTotal, cutTotal, subtotal, paymentReceived;
+        private BigDecimal balanceDue = BigDecimal.ZERO;   // set by service (running)
 
         public Row(Long id,
                    Long shopId, String shopName, String shopAddress,
@@ -129,6 +108,8 @@ public class LedgerReportDto {
         public BigDecimal getCutTotal() { return cutTotal; }
         public BigDecimal getSubtotal() { return subtotal; }
         public BigDecimal getPaymentReceived() { return paymentReceived; }
+        public BigDecimal getBalanceDue() { return balanceDue; }
+        public void setBalanceDue(BigDecimal balanceDue) { this.balanceDue = balanceDue; }
         public String getCreatedBy() { return createdBy; }
     }
 }

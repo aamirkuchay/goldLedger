@@ -181,4 +181,30 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
                                         @Param("fromDate") LocalDate fromDate,
                                         @Param("toDate") LocalDate toDate,
                                         Pageable pageable);
+
+    @Query("""
+    select coalesce(sum(e.subtotal), 0) - coalesce(sum(e.paymentReceived), 0)
+    from LedgerEntry e
+    where e.shop.id = :shopId
+      and e.entryDate between :from and :to
+      and ( e.entryDate < (select e2.entryDate from LedgerEntry e2 where e2.id = :boundaryId)
+            or (e.entryDate = (select e2.entryDate from LedgerEntry e2 where e2.id = :boundaryId)
+                and e.id < :boundaryId) )
+""")
+    BigDecimal sumNetBefore(@Param("shopId") Long shopId,
+                            @Param("from") LocalDate from,
+                            @Param("to") LocalDate to,
+                            @Param("boundaryId") Long boundaryId);
+
+    @Query("""
+    select coalesce(sum(e.subtotal), 0) - coalesce(sum(e.paymentReceived), 0)
+    from LedgerEntry e
+    where e.shop.id = :shopId and e.entryDate between :from and :to
+""")
+    BigDecimal sumNetForShop(@Param("shopId") Long shopId,
+                             @Param("from") LocalDate from,
+                             @Param("to") LocalDate to);
+
+    @Query("select s.openingPending from Shop s where s.id = :id")
+    BigDecimal findOpeningPendingByShopId(@Param("id") Long id);
 }

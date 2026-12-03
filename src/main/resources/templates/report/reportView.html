@@ -80,11 +80,11 @@
             <span>Payment received</span>
             <strong class="rp-ok" th:text="${#numbers.formatDecimal(report.totals.received,1,'COMMA',2,'POINT')}">0.00</strong>
         </div>
-        <div class="rp-stat">
-            <span>Net (billed &minus; received)</span>
-            <strong th:classappend="${report.totals.net.signum() > 0} ? 'rp-due' : 'rp-ok'"
-                    th:text="${#numbers.formatDecimal(report.totals.net,1,'COMMA',2,'POINT')}">0.00</strong>
-        </div>
+<!--        <div class="rp-stat">-->
+<!--            <span>Net (billed &minus; received)</span>-->
+<!--            <strong th:classappend="${report.totals.net.signum() > 0} ? 'rp-due' : 'rp-ok'"-->
+<!--                    th:text="${#numbers.formatDecimal(report.totals.net,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--        </div>-->
         <div class="rp-stat">
             <span>Closing ledger balance</span>
             <strong th:classappend="${report.totals.closingBalance.signum() > 0} ? 'rp-due' : 'rp-ok'"

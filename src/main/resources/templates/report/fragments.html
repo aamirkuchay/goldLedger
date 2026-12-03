@@ -52,6 +52,7 @@
                 <th class="rp-num">Cut</th>
                 <th class="rp-num">Subtotal</th>
                 <th class="rp-num">Received</th>
+                <th class="rp-num">Balance due</th>
             </tr>
             </thead>
             <tbody>
@@ -69,6 +70,9 @@
                     th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}"></td>
                 <td class="rp-num rp-ok"
                     th:text="${#numbers.formatDecimal(e.paymentReceived,1,'COMMA',2,'POINT')}"></td>
+                <td class="rp-num"
+                    th:classappend="${e.balanceDue.signum() > 0} ? 'rp-due' : 'rp-ok'"
+                    th:text="${#numbers.formatDecimal(e.balanceDue,1,'COMMA',2,'POINT')}"></td>
             </tr>
             </tbody>
         </table>

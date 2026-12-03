@@ -389,3 +389,4 @@ a.rp-page:hover { background: var(--surface-2); color: var(--ink); }
 .rp-pagination a.rp-page:hover { background: var(--surface-2); color: var(--ink); }
 .rp-pagination .rp-page.rp-active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .rp-pagination .rp-page.rp-disabled { opacity: .45; cursor: not-allowed; }
+.rp-table td.rp-due { font-weight: 600; }
