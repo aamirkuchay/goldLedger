@@ -833,3 +833,269 @@
     font-variant-numeric: tabular-nums;
 }
 
+
+
+
+/* =========================================================
+   AZHAR LEDGER - ENTERPRISE FINANCIAL TABLE TYPOGRAPHY
+   Refined banking / enterprise dashboard styling
+========================================================= */
+
+/* Consistent professional font */
+.shop-ledger-page,
+.shop-ledger-page .shop-ledger-table {
+    font-family:
+            "Inter",
+            -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            Roboto,
+            Arial,
+            sans-serif;
+}
+
+/* Table structure */
+.shop-ledger-page .shop-ledger-table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+}
+
+/* Column headings */
+.shop-ledger-page .shop-ledger-table thead th {
+    padding: 15px 14px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    line-height: 1.4;
+
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Main table data */
+.shop-ledger-page .shop-ledger-table tbody td {
+    padding: 15px 14px;
+
+    color: #475569;
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    vertical-align: middle;
+    white-space: nowrap;
+
+    border-bottom: 1px solid #edf0f4;
+    border-right: 1px solid #f0f2f5;
+
+    background: #ffffff;
+}
+
+/* Date typography */
+.shop-ledger-page .ledger-date {
+    color: #475569;
+
+    font-size: 12.5px;
+    font-weight: 550;
+
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+}
+
+/* Description typography */
+.shop-ledger-page .ledger-description {
+    display: inline-block;
+
+    max-width: 220px;
+    overflow: hidden;
+
+    color: #334155;
+
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.5;
+
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+/* Product / Item */
+.shop-ledger-page .ledger-item {
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    color: #475569;
+    background: #f1f5f9;
+
+    border: 1px solid #e8edf3;
+    border-radius: 5px;
+
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.3;
+}
+
+/* Numeric columns */
+.shop-ledger-page .shop-ledger-table .num {
+    text-align: right;
+
+    font-size: 13px;
+    font-weight: 550;
+
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+
+    letter-spacing: -0.15px;
+    white-space: nowrap;
+}
+
+/* Pieces */
+.shop-ledger-page .pieces-cell {
+    color: #334155 !important;
+    font-weight: 650 !important;
+}
+
+/* Rate */
+.shop-ledger-page .financial-cell {
+    color: #475569 !important;
+    font-weight: 500 !important;
+}
+
+/* Personal cut */
+.shop-ledger-page .cut-cell {
+    color: #8055a5 !important;
+    font-weight: 550 !important;
+}
+
+/* Subtotal */
+.shop-ledger-page .subtotal-cell {
+    color: #1e293b !important;
+    font-weight: 650 !important;
+}
+
+/* Payment received */
+.shop-ledger-page .received-cell {
+    color: #16845b !important;
+    font-weight: 600 !important;
+}
+
+/* Running balance */
+.shop-ledger-page .ledger-balance {
+    display: inline-block;
+
+    min-width: 90px;
+    padding: 6px 9px;
+
+    border-radius: 5px;
+
+    text-align: right;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.15px;
+}
+
+/* Outstanding balance */
+.shop-ledger-page .ledger-balance.balance-due {
+    color: #c24141;
+    background: #fff1f0;
+}
+
+/* Settled balance */
+.shop-ledger-page .ledger-balance.balance-clear {
+    color: #16845b;
+    background: #eaf7ef;
+}
+
+/* Table row hover */
+.shop-ledger-page .shop-ledger-table tbody
+tr:not(.opening-row):hover td {
+    background: #f8faff;
+}
+
+/* Opening balance row */
+.shop-ledger-page .shop-ledger-table tbody tr.opening-row td {
+    background: #f8fafc;
+}
+
+.shop-ledger-page .shop-ledger-table tbody
+tr.opening-row .ledger-description {
+    max-width: none;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 650;
+}
+
+/* Action buttons */
+.shop-ledger-page .ledger-edit-btn,
+.shop-ledger-page .ledger-delete-btn {
+    min-height: 32px;
+    padding: 0 11px;
+
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+/* Table card heading */
+.shop-ledger-page .shop-table-heading h3 {
+    color: #1e293b;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+/* Empty state */
+.shop-ledger-page .shop-empty-state strong {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.shop-ledger-page .shop-empty-state span {
+    font-size: 12px;
+    font-weight: 450;
+}
+
+/* Better horizontal scrolling */
+.shop-ledger-page .shop-ledger-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+    .shop-ledger-page .shop-ledger-table tbody td {
+        padding: 13px 12px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 550px) {
+    .shop-ledger-page .shop-ledger-table thead th {
+        font-size: 10px;
+    }
+
+    .shop-ledger-page .shop-ledger-table tbody td {
+        font-size: 12.5px;
+    }
+
+    .shop-ledger-page .shop-ledger-table .num,
+    .shop-ledger-page .ledger-balance {
+        font-size: 12.5px;
+    }
+}

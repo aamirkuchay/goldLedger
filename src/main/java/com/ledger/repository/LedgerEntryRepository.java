@@ -2,6 +2,8 @@ package com.ledger.repository;
 
 import com.ledger.entity.LedgerEntry;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -40,17 +42,47 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
     List<Object[]> totalCutPerShop();
 
 
-//    /** [totalBilled, totalReceived, totalCut, entryCount] for the date range, all shops */
-//    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
-//            "coalesce(sum(e.personalCut), 0), count(e) " +
-//            "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
-//    List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
-//
-//    /** [shopName, billed, received, cut] per shop for the date range */
-//    @Query("select e.shop.name, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut) " +
-//            "from LedgerEntry e where e.entryDate between :fromDate and :toDate " +
-//            "group by e.shop.id, e.shop.name order by e.shop.name")
-//    List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+    /** One page of a shop's ledger inside the date range */
+    @Query(value = "select e from LedgerEntry e left join fetch e.product " +
+            "where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate",
+            countQuery = "select count(e) from LedgerEntry e " +
+                    "where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate")
+    Page<LedgerEntry> findLedgerPage(@Param("shopId") Long shopId,
+                                     @Param("fromDate") LocalDate fromDate,
+                                     @Param("toDate") LocalDate toDate,
+                                     Pageable pageable);
+
+    /** [billed, received, cut] for the whole period (not just one page) */
+    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+            "coalesce(sum(e.personalCut * e.pieceQuantity), 0) " +
+            "from LedgerEntry e where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate")
+    List<Object[]> periodTotals(@Param("shopId") Long shopId,
+                                @Param("fromDate") LocalDate fromDate,
+                                @Param("toDate") LocalDate toDate);
+
+    /** billed - received of the first :limit entries of the period (those before the current page) */
+    @Query(value = "select coalesce(sum(t.subtotal - t.payment_received), 0) from (" +
+            "select subtotal, payment_received from ledger_entries " +
+            "where shop_id = :shopId and entry_date between :fromDate and :toDate " +
+            "order by entry_date asc, id asc limit :limit) t",
+            nativeQuery = true)
+    BigDecimal netOfFirst(@Param("shopId") Long shopId,
+                          @Param("fromDate") LocalDate fromDate,
+                          @Param("toDate") LocalDate toDate,
+                          @Param("limit") int limit);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     /** [totalBilled, totalReceived, totalCut, entryCount] inside the date range, all shops */

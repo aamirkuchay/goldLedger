@@ -10,6 +10,9 @@ import com.ledger.repository.ShopRepository;
 import com.ledger.service.LedgerService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -144,10 +147,65 @@ public class LedgerController {
 
     // ---------- 2. one shop's ledger ----------
 
+//    @GetMapping("/shop/{shopId}")
+//    public String view(@PathVariable Long shopId,
+//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+//                       Model model, RedirectAttributes redirect) {
+//
+//        Shop shop = shopRepository.findById(shopId).orElse(null);
+//        if (shop == null) {
+//            redirect.addFlashAttribute("fail", "Shop not found");
+//            return "redirect:/ledger";
+//        }
+//        if (from != null && to != null && from.isAfter(to)) {
+//            model.addAttribute("fail", "'From' date must not be after 'To' date");
+//            to = null;
+//        }
+//
+//        // Opening = shop's opening pending + (billed - received) of all entries BEFORE the From date
+//        BigDecimal opening = nz(shop.getOpeningPending())
+//                .add(from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from)));
+//
+//        List<LedgerEntry> list = entryRepository.findLedger(shopId,
+//                from == null ? LocalDate.of(1900, 1, 1) : from,
+//                to == null ? LocalDate.of(9999, 12, 31) : to);
+//
+//        List<BigDecimal> running = new ArrayList<>();
+//        BigDecimal billed = BigDecimal.ZERO, received = BigDecimal.ZERO,
+//                bal = opening, cutTotal = BigDecimal.ZERO;
+//        for (LedgerEntry e : list) {
+//            billed = billed.add(e.getSubtotal());
+//            received = received.add(e.getPaymentReceived());
+//            cutTotal = cutTotal.add(e.getCutTotal());          // cut x pieces
+//            bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
+//            running.add(bal);
+//        }
+//
+//        model.addAttribute("shop", shop);
+//        model.addAttribute("entries", list);
+//        model.addAttribute("running", running);
+//        model.addAttribute("opening", opening);
+//        model.addAttribute("billed", billed);
+//        model.addAttribute("received", received);
+//        model.addAttribute("balance", bal);                    // = opening + billed - received
+//        model.addAttribute("cutTotal", cutTotal);
+//        model.addAttribute("from", from);
+//        model.addAttribute("to", to);
+//        return "ledger/ledgerView";
+//    }
+
+
+
+
+
+
     @GetMapping("/shop/{shopId}")
     public String view(@PathVariable Long shopId,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                       @RequestParam(defaultValue = "0") int page,
+                       @RequestParam(defaultValue = "15") int size,
                        Model model, RedirectAttributes redirect) {
 
         Shop shop = shopRepository.findById(shopId).orElse(null);
@@ -160,21 +218,44 @@ public class LedgerController {
             to = null;
         }
 
-        // Opening = shop's opening pending + (billed - received) of all entries BEFORE the From date
+        page = Math.max(page, 0);
+        size = Math.max(1, Math.min(size, 100));
+
+        LocalDate f = from == null ? LocalDate.of(1900, 1, 1) : from;
+        LocalDate t = to == null ? LocalDate.of(9999, 12, 31) : to;
+
+        // opening = shop's opening pending + (billed - received) before the From date
         BigDecimal opening = nz(shop.getOpeningPending())
                 .add(from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from)));
 
-        List<LedgerEntry> list = entryRepository.findLedger(shopId,
-                from == null ? LocalDate.of(1900, 1, 1) : from,
-                to == null ? LocalDate.of(9999, 12, 31) : to);
+        // totals for the WHOLE period (stat cards)
+        Object[] tot = entryRepository.periodTotals(shopId, f, t).get(0);
+        BigDecimal billed = nz((BigDecimal) tot[0]);
+        BigDecimal received = nz((BigDecimal) tot[1]);
+        BigDecimal cutTotal = nz((BigDecimal) tot[2]);
+        BigDecimal balance = opening.add(billed).subtract(received);
 
+        // the requested page (oldest first)
+        Page<LedgerEntry> result = entryRepository.findLedgerPage(shopId, f, t,
+                PageRequest.of(page, size, Sort.by("entryDate").ascending().and(Sort.by("id").ascending())));
+
+        // if the page is past the end (e.g. after a delete), go to the last page
+        if (page > 0 && page >= result.getTotalPages() && result.getTotalPages() > 0) {
+            page = result.getTotalPages() - 1;
+            result = entryRepository.findLedgerPage(shopId, f, t,
+                    PageRequest.of(page, size, Sort.by("entryDate").ascending().and(Sort.by("id").ascending())));
+        }
+
+        // this page starts from: opening + net of all entries on earlier pages
+        BigDecimal pageStart = opening;
+        if (page > 0) {
+            pageStart = opening.add(nz(entryRepository.netOfFirst(shopId, f, t, page * size)));
+        }
+
+        List<LedgerEntry> list = result.getContent();
         List<BigDecimal> running = new ArrayList<>();
-        BigDecimal billed = BigDecimal.ZERO, received = BigDecimal.ZERO,
-                bal = opening, cutTotal = BigDecimal.ZERO;
+        BigDecimal bal = pageStart;
         for (LedgerEntry e : list) {
-            billed = billed.add(e.getSubtotal());
-            received = received.add(e.getPaymentReceived());
-            cutTotal = cutTotal.add(e.getCutTotal());          // cut x pieces
             bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
             running.add(bal);
         }
@@ -183,12 +264,18 @@ public class LedgerController {
         model.addAttribute("entries", list);
         model.addAttribute("running", running);
         model.addAttribute("opening", opening);
+        model.addAttribute("pageStart", pageStart);
         model.addAttribute("billed", billed);
         model.addAttribute("received", received);
-        model.addAttribute("balance", bal);                    // = opening + billed - received
+        model.addAttribute("balance", balance);
         model.addAttribute("cutTotal", cutTotal);
         model.addAttribute("from", from);
         model.addAttribute("to", to);
+
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalItems", result.getTotalElements());
+        model.addAttribute("pageSize", size);
         return "ledger/ledgerView";
     }
 
