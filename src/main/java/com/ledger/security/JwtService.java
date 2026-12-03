@@ -15,6 +15,7 @@ public class JwtService {
     private final SecretKey key;
     private final long expirationMs;
 
+
     public JwtService(@Value("${app.jwt.secret}") String secret,
                       @Value("${app.jwt.expiration-ms}") long expirationMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
