@@ -235,30 +235,34 @@ public class LedgerController {
         BigDecimal cutTotal = nz((BigDecimal) tot[2]);
         BigDecimal balance = opening.add(billed).subtract(received);
 
-        // the requested page (oldest first)
+        // NEWEST FIRST: descending by entryDate, then id
+        Sort newestFirst = Sort.by("entryDate").descending().and(Sort.by("id").descending());
+
         Page<LedgerEntry> result = entryRepository.findLedgerPage(shopId, f, t,
-                PageRequest.of(page, size, Sort.by("entryDate").ascending().and(Sort.by("id").ascending())));
+                PageRequest.of(page, size, newestFirst));
 
         // if the page is past the end (e.g. after a delete), go to the last page
         if (page > 0 && page >= result.getTotalPages() && result.getTotalPages() > 0) {
             page = result.getTotalPages() - 1;
             result = entryRepository.findLedgerPage(shopId, f, t,
-                    PageRequest.of(page, size, Sort.by("entryDate").ascending().and(Sort.by("id").ascending())));
-        }
-
-        // this page starts from: opening + net of all entries on earlier pages
-        BigDecimal pageStart = opening;
-        if (page > 0) {
-            pageStart = opening.add(nz(entryRepository.netOfFirst(shopId, f, t, page * size)));
+                    PageRequest.of(page, size, newestFirst));
         }
 
         List<LedgerEntry> list = result.getContent();
+
+        // ---- running balance, newest-first ----
+        // The newest row shows the FINAL balance (opening + billed - received).
+        // Walk from newest -> oldest, subtracting each entry's net to step back.
         List<BigDecimal> running = new ArrayList<>();
-        BigDecimal bal = pageStart;
+        BigDecimal bal = balance; // final closing balance for the whole period
         for (LedgerEntry e : list) {
-            bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
             running.add(bal);
+            bal = bal.subtract(e.getSubtotal()).add(e.getPaymentReceived());
         }
+
+        // pageStart = balance at the top of this page (i.e. the closing balance
+        // as of the newest entry on this page). Useful if the template wants it.
+        BigDecimal pageStart = list.isEmpty() ? balance : running.get(0);
 
         model.addAttribute("shop", shop);
         model.addAttribute("entries", list);
@@ -278,6 +282,85 @@ public class LedgerController {
         model.addAttribute("pageSize", size);
         return "ledger/ledgerView";
     }
+
+//    @GetMapping("/shop/{shopId}")
+//    public String view(@PathVariable Long shopId,
+//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+//                       @RequestParam(defaultValue = "0") int page,
+//                       @RequestParam(defaultValue = "15") int size,
+//                       Model model, RedirectAttributes redirect) {
+//
+//        Shop shop = shopRepository.findById(shopId).orElse(null);
+//        if (shop == null) {
+//            redirect.addFlashAttribute("fail", "Shop not found");
+//            return "redirect:/ledger";
+//        }
+//        if (from != null && to != null && from.isAfter(to)) {
+//            model.addAttribute("fail", "'From' date must not be after 'To' date");
+//            to = null;
+//        }
+//
+//        page = Math.max(page, 0);
+//        size = Math.max(1, Math.min(size, 100));
+//
+//        LocalDate f = from == null ? LocalDate.of(1900, 1, 1) : from;
+//        LocalDate t = to == null ? LocalDate.of(9999, 12, 31) : to;
+//
+//        // opening = shop's opening pending + (billed - received) before the From date
+//        BigDecimal opening = nz(shop.getOpeningPending())
+//                .add(from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from)));
+//
+//        // totals for the WHOLE period (stat cards)
+//        Object[] tot = entryRepository.periodTotals(shopId, f, t).get(0);
+//        BigDecimal billed = nz((BigDecimal) tot[0]);
+//        BigDecimal received = nz((BigDecimal) tot[1]);
+//        BigDecimal cutTotal = nz((BigDecimal) tot[2]);
+//        BigDecimal balance = opening.add(billed).subtract(received);
+//
+//        // the requested page (oldest first)
+//        Page<LedgerEntry> result = entryRepository.findLedgerPage(shopId, f, t,
+//                PageRequest.of(page, size, Sort.by("entryDate").ascending().and(Sort.by("id").descending())));
+//
+//        // if the page is past the end (e.g. after a delete), go to the last page
+//        if (page > 0 && page >= result.getTotalPages() && result.getTotalPages() > 0) {
+//            page = result.getTotalPages() - 1;
+//            result = entryRepository.findLedgerPage(shopId, f, t,
+//                    PageRequest.of(page, size, Sort.by("entryDate").ascending().and(Sort.by("id").descending())));
+//        }
+//
+//        // this page starts from: opening + net of all entries on earlier pages
+//        BigDecimal pageStart = opening;
+//        if (page > 0) {
+//            pageStart = opening.add(nz(entryRepository.netOfFirst(shopId, f, t, page * size)));
+//        }
+//
+//        List<LedgerEntry> list = result.getContent();
+//        List<BigDecimal> running = new ArrayList<>();
+//        BigDecimal bal = pageStart;
+//        for (LedgerEntry e : list) {
+//            bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
+//            running.add(bal);
+//        }
+//
+//        model.addAttribute("shop", shop);
+//        model.addAttribute("entries", list);
+//        model.addAttribute("running", running);
+//        model.addAttribute("opening", opening);
+//        model.addAttribute("pageStart", pageStart);
+//        model.addAttribute("billed", billed);
+//        model.addAttribute("received", received);
+//        model.addAttribute("balance", balance);
+//        model.addAttribute("cutTotal", cutTotal);
+//        model.addAttribute("from", from);
+//        model.addAttribute("to", to);
+//
+//        model.addAttribute("currentPage", page);
+//        model.addAttribute("totalPages", result.getTotalPages());
+//        model.addAttribute("totalItems", result.getTotalElements());
+//        model.addAttribute("pageSize", size);
+//        return "ledger/ledgerView";
+//    }
 
     // ---------- 3. ADD ----------
     @GetMapping("/add")

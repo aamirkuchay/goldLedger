@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ============================================================
+     Fragment: shopEntries
+     Model: s (ShopEntriesDto), fromParam, toParam
+     ============================================================ -->
+<div th:fragment="shopEntries" class="rp-shop-entries">
+
+    <!-- Per-shop totals (whole shop, not just this page) -->
+    <div class="rp-acc-page-totals">
+        <span>
+            <em>Opening</em>
+            <strong th:text="${#numbers.formatDecimal(s.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>
+        </span>
+        <span>
+            <em>Billed</em>
+            <strong th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">0.00</strong>
+        </span>
+        <span>
+            <em>Received</em>
+            <strong th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">0.00</strong>
+        </span>
+        <span>
+            <em>Closing balance</em>
+            <strong th:classappend="${s.balance.signum() > 0} ? 'rp-due' : 'rp-ok'"
+                    th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</strong>
+        </span>
+        <span>
+            <em>Cut</em>
+            <strong th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">0.00</strong>
+        </span>
+    </div>
+
+    <!-- Empty (rare: shop matched but no rows in range) -->
+    <div th:if="${#lists.isEmpty(s.entries)}" class="rp-empty">
+        <strong>No entries in this range</strong>
+        <span>Try changing the dates.</span>
+    </div>
+
+    <!-- Entries table -->
+    <div class="rp-table-wrap" th:unless="${#lists.isEmpty(s.entries)}">
+        <table class="rp-table">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Item</th>
+                <th class="rp-num">Pcs</th>
+                <th class="rp-num">Rate</th>
+                <th class="rp-num">Cut</th>
+                <th class="rp-num">Subtotal</th>
+                <th class="rp-num">Received</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${s.entries}">
+                <td class="rp-date"
+                    th:text="${#temporals.format(T(java.time.LocalDate).parse(e.entryDate), 'dd MMM yyyy')}"></td>
+                <td th:text="${e.description != null ? e.description : '-'}"></td>
+                <td th:text="${e.item != null ? e.item : '-'}"></td>
+                <td class="rp-num" th:text="${e.pieces}"></td>
+                <td class="rp-num"
+                    th:text="${e.pieces > 0 ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT') : '-'}"></td>
+                <td class="rp-num"
+                    th:text="${e.pieces > 0 ? #numbers.formatDecimal(e.personalCutTotal,1,'COMMA',2,'POINT') : '-'}"></td>
+                <td class="rp-num rp-strong"
+                    th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}"></td>
+                <td class="rp-num rp-ok"
+                    th:text="${#numbers.formatDecimal(e.paymentReceived,1,'COMMA',2,'POINT')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination (per-shop). Links are intercepted by JS via data-page. -->
+    <div class="rp-pagination" th:if="${s.totalPages > 1}">
+        <span class="rp-page rp-disabled" th:if="${s.first}">&laquo; Prev</span>
+        <a href="#" class="rp-page" th:unless="${s.first}"
+           th:attr="data-page=${s.page - 1}">&laquo; Prev</a>
+
+        <th:block th:each="i : ${#numbers.sequence(0, s.totalPages - 1)}">
+            <a href="#" class="rp-page rp-active" th:if="${i == s.page}"
+               th:text="${i + 1}" aria-current="page"></a>
+            <a href="#" class="rp-page" th:unless="${i == s.page}"
+               th:text="${i + 1}" th:attr="data-page=${i}"></a>
+        </th:block>
+
+        <span class="rp-page rp-disabled" th:if="${s.last}">Next &raquo;</span>
+        <a href="#" class="rp-page" th:unless="${s.last}"
+           th:attr="data-page=${s.page + 1}">Next &raquo;</a>
+    </div>
+
+    <div class="rp-info" th:if="${s.totalElements > 0}">
+        Showing
+        <strong th:text="${s.page * s.size + 1}"></strong> to
+        <strong th:text="${s.page * s.size + #lists.size(s.entries)}"></strong> of
+        <strong th:text="${s.totalElements}"></strong> entries
+    </div>
+
+</div>
+
+</body>
+</html>

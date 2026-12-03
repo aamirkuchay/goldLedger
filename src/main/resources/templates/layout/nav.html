@@ -13,42 +13,13 @@
             <li><a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active' : ''">Dashboard</a></li>
             <li><a th:href="@{/product/view}" th:classappend="${active == 'products'} ? 'active'">Inventory</a></li>
             <li><a th:href="@{/ledger}" th:classappend="${active == 'ledger'} ? 'active'">Ledger</a></li>
-            <li><a th:href="@{/reports}" th:classappend="${active == 'reports'} ? 'active' : ''">Reports</a></li>
+            <a th:href="@{/reports/view}" th:classappend="${active == 'report'} ? 'active'">Report</a>
+<!--            <li><a th:href="@{/reports}" th:classappend="${active == 'reports'} ? 'active' : ''">Reports</a></li>-->
         </ul>
 
         <span class="nav-spacer"></span>
-
-<!--        <span class="nav-user">-->
-<!--            <span sec:authorize="isAuthenticated()" class="user-name"-->
-<!--                  sec:authentication="name"></span>-->
-<!--            <a th:href="@{/login}" class="logout" sec:authorize="isAuthenticated()">Sign out</a>-->
-<!--        </span>-->
         <form th:action="@{/logout}" method="post" class="logout-form">
                <button type="submit" class="btn  danger">Logout</button>
              </form>
                 </nav>
             </header>
-
-
-
-
-            <!--<!DOCTYPE html>-->
-<!--<html xmlns:th="http://www.thymeleaf.org">-->
-<!--<body>-->
-<!--<header th:fragment="nav(active)" class="topbar">-->
-<!--    <a th:href="@{/dashboard}" class="logo">-->
-<!--        <span class="logo-mark">G</span>  Ledger-->
-<!--    </a>-->
-<!--    <nav class="menu">-->
-<!--        <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>-->
-<!--        <a th:href="@{/shop/view}" th:classappend="${active == 'shops'} ? 'active'">Shops</a>-->
-<!--        <a th:href="@{/product/view}" th:classappend="${active == 'products'} ? 'active'">Inventory</a>-->
-<!--        <a th:href="@{/ledger}" th:classappend="${active == 'ledger'} ? 'active'">Ledger</a>-->
-<!--        <a th:href="@{/user/view}" th:classappend="${active == 'users'} ? 'active'">Users</a>-->
-<!--    </nav>-->
-<!--    <form th:action="@{/logout}" method="post" class="logout-form">-->
-<!--        <button type="submit" class="btn small danger">Logout</button>-->
-<!--    </form>-->
-<!--</header>-->
-<!--</body>-->
-<!--</html>-->

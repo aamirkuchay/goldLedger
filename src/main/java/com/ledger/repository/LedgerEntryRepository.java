@@ -1,5 +1,6 @@
 package com.ledger.repository;
 
+import com.ledger.dto.ShopSummary;
 import com.ledger.entity.LedgerEntry;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -102,4 +103,82 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
             "where e.entryDate < :before group by e.shop.id")
     List<Object[]> shopNetBefore(@Param("before") LocalDate before);
 
+
+
+
+
+
+//    =======================REPORT QUERY==================================================
+
+
+    /** Report search: one page of entries. pattern is already lower-case, like '%noor%' */
+    @Query(value = "select e from LedgerEntry e join fetch e.shop left join fetch e.product " +
+            "where lower(e.shop.name) like :pattern " +
+            "and e.entryDate between :fromDate and :toDate " +
+            "order by e.shop.name asc, e.entryDate asc, e.id asc",
+            countQuery = "select count(e) from LedgerEntry e " +
+                    "where lower(e.shop.name) like :pattern " +
+                    "and e.entryDate between :fromDate and :toDate")
+    Page<LedgerEntry> searchReport(@Param("pattern") String pattern,
+                                   @Param("fromDate") LocalDate fromDate,
+                                   @Param("toDate") LocalDate toDate,
+                                   Pageable pageable);
+
+    /** Report totals for the whole search: [billed, received, cut, shopCount] */
+    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+            "coalesce(sum(e.personalCut), 0), count(distinct e.shop.id) " +
+            "from LedgerEntry e " +
+            "where lower(e.shop.name) like :pattern " +
+            "and e.entryDate between :fromDate and :toDate")
+    List<Object[]> reportTotals(@Param("pattern") String pattern,
+                                @Param("fromDate") LocalDate fromDate,
+                                @Param("toDate") LocalDate toDate);
+
+
+//    /** All shops matching the search, each with its own subtotals + entry count. */
+//    @Query("select new com.ledger.dto.ShopSummary(" +
+//            "  e.shop.id, e.shop.name, e.shop.address, " +
+//            "  coalesce(sum(e.subtotal), 0), " +
+//            "  coalesce(sum(e.paymentReceived), 0), " +
+//            "  coalesce(sum(e.personalCut), 0), " +
+//            "  count(e)) " +
+//            "from LedgerEntry e " +
+//            "where lower(e.shop.name) like :pattern " +
+//            "and e.entryDate between :fromDate and :toDate " +
+//            "group by e.shop.id, e.shop.name, e.shop.address " +
+//            "order by e.shop.name asc")
+//    List<ShopSummary> listShops(@Param("pattern") String pattern,
+//                                @Param("fromDate") LocalDate fromDate,
+//                                @Param("toDate") LocalDate toDate);
+
+
+    @Query("""
+    select new com.ledger.dto.ShopSummary(
+        s.id, s.name, s.address, s.openingPending,
+        coalesce(sum(e.subtotal), 0),
+        coalesce(sum(e.paymentReceived), 0),
+        coalesce(sum(e.personalCut), 0),
+        count(e)
+    )
+    from LedgerEntry e join e.shop s
+    where lower(s.name) like :pattern and e.entryDate between :from and :to
+    group by s.id, s.name, s.address, s.openingPending
+    order by s.name
+""")
+    List<ShopSummary> listShops(@Param("pattern") String pattern,
+                                @Param("from") LocalDate from,
+                                @Param("to") LocalDate to);
+
+    /** One page of entries for a single shop. */
+    @Query(value = "select e from LedgerEntry e join fetch e.shop left join fetch e.product " +
+            "where e.shop.id = :shopId " +
+            "and e.entryDate between :fromDate and :toDate " +
+            "order by e.entryDate asc, e.id asc",
+            countQuery = "select count(e) from LedgerEntry e " +
+                    "where e.shop.id = :shopId " +
+                    "and e.entryDate between :fromDate and :toDate")
+    Page<LedgerEntry> searchShopEntries(@Param("shopId") Long shopId,
+                                        @Param("fromDate") LocalDate fromDate,
+                                        @Param("toDate") LocalDate toDate,
+                                        Pageable pageable);
 }
