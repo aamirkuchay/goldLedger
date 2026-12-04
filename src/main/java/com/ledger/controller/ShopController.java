@@ -22,7 +22,7 @@ import java.util.Map;
 @RequestMapping("/shop")
 public class ShopController {
 
-    public static final int ROWS = 10;
+    public static final int ROWS = 15;
 
     @Autowired
     ShopRepository shopRepository;
@@ -72,6 +72,7 @@ public class ShopController {
         model.addAttribute("page", page);
         model.addAttribute("total", list.getTotalPages());
         model.addAttribute("records", list.getTotalElements());
+        model.addAttribute("pageSize", ROWS);
         Map<Long, BigDecimal> cut = new HashMap<>();
         for (Shop s : list) cut.put(s.getId(), BigDecimal.ZERO);
         for (Object[] r : ledgerEntryRepository.totalCutPerShop()) cut.put((Long) r[0], (BigDecimal) r[1]);

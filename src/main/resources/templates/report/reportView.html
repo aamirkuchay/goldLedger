@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ledger Report - Azhar Ledger</title>
+    <meta name="theme-color" content="#10243a">
+    <title>Ledger Report | Azhar Ledger</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/report.css}">
 </head>
@@ -13,23 +16,36 @@
 
 <main class="container rp-page">
 
-    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
 
-    <!-- Header -->
-    <section class="rp-header">
-        <div>
-            <h2>Ledger Report</h2>
-            <p>Search every shop's ledger by name and date range.</p>
+    <div class="rp-alert" role="alert" th:if="${fail}" th:text="${fail}"></div>
+
+    <section class="rp-page-heading">
+        <div class="rp-heading-copy">
+<!--            <div class="rp-eyebrow">-->
+<!--                <span class="rp-eyebrow-dot"></span>-->
+<!--                FINANCIAL OVERVIEW-->
+<!--            </div>-->
+            <h1>Ledger report</h1>
+            <p>Review shop transactions, payment activity and outstanding balances.</p>
         </div>
-        <a th:href="@{/dashboard}" class="btn gray">&larr; Dashboard</a>
+
+        <a th:href="@{/dashboard}" class="rp-back-link">
+            <span aria-hidden="true">←</span>
+            <span>Back to dashboard</span>
+        </a>
     </section>
 
-    <!-- Search -->
-    <section class="rp-search">
-        <form th:action="@{/reports/view}" method="get" class="rp-search-form">
+    <section class="rp-filter-panel" aria-label="Report filters">
+        <div class="rp-section-heading">
+            <div>
+                <h2>Filter report</h2>
+                <p>Choose a shop and reporting period to refine your results.</p>
+            </div>
+            <span class="rp-filter-label">REPORT FILTERS</span>
+        </div>
 
-            <!-- Shop dropdown -->
-            <div class="rp-field rp-field-grow">
+        <form th:action="@{/reports/view}" method="get" class="rp-search-form">
+            <div class="rp-field rp-field-shop">
                 <label for="shop">Shop</label>
                 <select id="shop" name="shop">
                     <option value="" th:selected="${shop == null or shop.isEmpty()}">All shops</option>
@@ -50,184 +66,258 @@
                 <input id="to" type="date" name="to" th:value="${to}">
             </div>
 
-            <div class="rp-field">
-                <label for="size">Rows</label>
+            <div class="rp-field rp-field-rows">
+                <label for="size">Rows per page</label>
                 <select id="size" name="size">
                     <option th:each="n : ${#numbers.sequence(15, 75, 15)}"
-                            th:value="${n}" th:text="${n}" th:selected="${n == size}"></option>
+                            th:value="${n}" th:text="${n}"
+                            th:selected="${n == size}"></option>
                 </select>
             </div>
 
-            <div class="rp-actions">
-                <button type="submit" class="rp-btn-search">Search</button>
-                <a th:href="@{/reports/view}" class="rp-btn-reset">Reset</a>
+            <div class="rp-filter-actions">
+                <button type="submit" class="rp-btn-primary">
+                    <span aria-hidden="true">⌕</span>
+                    Apply filters
+                </button>
+                <a th:href="@{/reports/view}" class="rp-btn-secondary">Reset</a>
                 <a th:href="@{/reports/export/excel(shop=${shop}, from=${from}, to=${to})}"
-                   class="rp-btn-reset">&#11015; Download Excel</a>
+                   class="rp-btn-export">
+                    <span aria-hidden="true">↓</span>
+                    Export Excel
+                </a>
             </div>
-
         </form>
     </section>
 
-    <!-- Totals (whole search result) -->
-    <section class="rp-stats">
-        <div class="rp-stat">
-            <span>Opening pending</span>
-            <strong th:text="${#numbers.formatDecimal(report.totals.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>
+    <section class="rp-summary-section" aria-label="Financial summary">
+        <div class="rp-section-heading rp-summary-heading">
+            <div>
+                <h2>Financial summary</h2>
+                <p>Consolidated totals for the selected report.</p>
+            </div>
+            <span class="rp-live-context">CURRENT SELECTION</span>
         </div>
-        <div class="rp-stat">
-            <span>Total billed</span>
-            <strong th:text="${#numbers.formatDecimal(report.totals.billed,1,'COMMA',2,'POINT')}">0.00</strong>
+
+        <div class="rp-stats">
+            <article class="rp-stat rp-stat-opening">
+                <div class="rp-stat-top">
+                    <span class="rp-stat-label">Opening pending</span>
+                    <span class="rp-stat-icon" aria-hidden="true">↗</span>
+                </div>
+                <strong th:text="${#numbers.formatDecimal(report.totals.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>
+                <span class="rp-stat-caption">Balance brought forward</span>
+            </article>
+
+            <article class="rp-stat">
+                <div class="rp-stat-top">
+                    <span class="rp-stat-label">Total billed</span>
+                    <span class="rp-stat-icon" aria-hidden="true">▤</span>
+                </div>
+                <strong th:text="${#numbers.formatDecimal(report.totals.billed,1,'COMMA',2,'POINT')}">0.00</strong>
+                <span class="rp-stat-caption">Total value invoiced</span>
+            </article>
+
+            <article class="rp-stat rp-stat-received">
+                <div class="rp-stat-top">
+                    <span class="rp-stat-label">Payment received</span>
+                    <span class="rp-stat-icon" aria-hidden="true">✓</span>
+                </div>
+                <strong class="rp-ok" th:text="${#numbers.formatDecimal(report.totals.received,1,'COMMA',2,'POINT')}">0.00</strong>
+                <span class="rp-stat-caption">Payments collected</span>
+            </article>
+
+            <article class="rp-stat rp-stat-balance">
+                <div class="rp-stat-top">
+                    <span class="rp-stat-label">Closing balance</span>
+                    <span class="rp-stat-icon" aria-hidden="true">≡</span>
+                </div>
+                <strong th:classappend="${report.totals.closingBalance.signum() > 0} ? 'rp-due' : 'rp-ok'"
+                        th:text="${#numbers.formatDecimal(report.totals.closingBalance,1,'COMMA',2,'POINT')}">0.00</strong>
+                <span class="rp-stat-caption">Outstanding ledger balance</span>
+            </article>
+
+            <article class="rp-stat">
+                <div class="rp-stat-top">
+                    <span class="rp-stat-label">Personal cut</span>
+                    <span class="rp-stat-icon" aria-hidden="true">%</span>
+                </div>
+                <strong th:text="${#numbers.formatDecimal(report.totals.personalCut,1,'COMMA',2,'POINT')}">0.00</strong>
+                <span class="rp-stat-caption">Total personal cut</span>
+            </article>
+
+            <article class="rp-stat rp-stat-count">
+                <div class="rp-stat-top">
+                    <span class="rp-stat-label">Shops covered</span>
+                    <span class="rp-stat-icon" aria-hidden="true">⌂</span>
+                </div>
+                <strong th:text="${report.totals.shopCount}">0</strong>
+                <span class="rp-stat-caption">Shops in this report</span>
+            </article>
         </div>
-        <div class="rp-stat">
-            <span>Payment received</span>
-            <strong class="rp-ok" th:text="${#numbers.formatDecimal(report.totals.received,1,'COMMA',2,'POINT')}">0.00</strong>
-        </div>
-<!--        <div class="rp-stat">-->
-<!--            <span>Net (billed &minus; received)</span>-->
-<!--            <strong th:classappend="${report.totals.net.signum() > 0} ? 'rp-due' : 'rp-ok'"-->
-<!--                    th:text="${#numbers.formatDecimal(report.totals.net,1,'COMMA',2,'POINT')}">0.00</strong>-->
-<!--        </div>-->
-        <div class="rp-stat">
-            <span>Closing ledger balance</span>
-            <strong th:classappend="${report.totals.closingBalance.signum() > 0} ? 'rp-due' : 'rp-ok'"
-                    th:text="${#numbers.formatDecimal(report.totals.closingBalance,1,'COMMA',2,'POINT')}">0.00</strong>
-        </div>
-        <div class="rp-stat">
-            <span>Personal cut</span>
-            <strong th:text="${#numbers.formatDecimal(report.totals.personalCut,1,'COMMA',2,'POINT')}">0.00</strong>
-        </div>
-        <div class="rp-stat">
-            <span>Shops</span>
-            <strong th:text="${report.totals.shopCount}">0</strong>
-        </div>
-<!--        <div class="rp-stat">-->
-<!--            <span>Entries</span>-->
-<!--            <strong th:text="${report.totals.entryCount}">0</strong>-->
-<!--        </div>-->
     </section>
 
-    <!-- Results: accordion, one item per shop -->
-    <section class="rp-accordion">
-
-        <div class="rp-accordion-head">
-            <h3>Ledger Entries</h3>
-            <span class="rp-count" th:text="${report.totals.entryCount} + ' found'"></span>
-        </div>
-
-        <!-- Whole-page empty state -->
-        <div class="rp-empty-state" th:if="${#lists.isEmpty(report.shops)}">
-            <strong>No entries found</strong>
-            <span>Try a different shop or date range.</span>
-        </div>
-
-        <!-- One accordion item per shop -->
-        <div class="rp-acc-item"
-             th:each="s : ${report.shops}"
-             th:attr="data-shop-id=${s.shopId},
-                      data-from=${from},
-                      data-to=${to},
-                      data-size=${size},
-                      data-opening=${s.openingPending}">
-
-            <button type="button" class="rp-acc-trigger">
-                <span class="rp-acc-caret">&#9656;</span>
-
-                <span class="rp-acc-title">
-                    <span class="rp-acc-name" th:text="${s.shopName}">Shop</span>
-                    <span class="rp-acc-sub"
-                          th:text="${s.shopAddress != null and !s.shopAddress.isEmpty()} ? ${s.shopAddress} : 'No address'"></span>
-                </span>
-
-                <span class="rp-acc-stats">
-                    <span class="rp-acc-pill">
-                        <em>Opening</em>
-                        <strong th:text="${#numbers.formatDecimal(s.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>
-                    </span>
-                    <span class="rp-acc-pill">
-                        <em>Billed</em>
-                        <strong th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">0.00</strong>
-                    </span>
-                    <span class="rp-acc-pill">
-                        <em>Received</em>
-                        <strong class="rp-ok" th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">0.00</strong>
-                    </span>
-                    <span class="rp-acc-pill">
-                        <em>Balance</em>
-                        <strong th:classappend="${s.balance.signum() > 0} ? 'rp-due' : 'rp-ok'"
-                                th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</strong>
-                    </span>
-                    <span class="rp-acc-pill">
-                        <em>Cut</em>
-                        <strong th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">0.00</strong>
-                    </span>
-                    <span class="rp-acc-pill">
-                        <em>Entries</em>
-                        <strong th:text="${s.entryCount}">0</strong>
-                    </span>
-                </span>
-            </button>
-
-            <div class="rp-acc-body">
-                <div class="rp-acc-body-inner">
-                    <!-- Lazy-loaded via AJAX on first expand -->
-                </div>
+    <section class="rp-accordion-section">
+        <div class="rp-results-heading">
+            <div>
+                <div class="rp-eyebrow">DETAILED BREAKDOWN</div>
+                <h2>Shop ledger entries</h2>
+                <p>Expand a shop to view its transactions and page through the entries.</p>
+            </div>
+            <div class="rp-results-count">
+                <strong th:text="${report.totals.entryCount}">0</strong>
+                <span>total entries</span>
             </div>
         </div>
 
-    </section>
+        <div class="rp-empty-state" th:if="${#lists.isEmpty(report.shops)}">
+            <div class="rp-empty-icon" aria-hidden="true">⌕</div>
+            <strong>No ledger entries found</strong>
+            <span>There are no entries for the selected filters. Try another shop or date range.</span>
+            <a th:href="@{/reports/view}" class="rp-empty-reset">Clear filters</a>
+        </div>
 
+        <div class="rp-accordion">
+            <article class="rp-acc-item"
+                     th:each="s : ${report.shops}"
+                     th:attr="data-shop-id=${s.shopId},
+                              data-from=${from},
+                              data-to=${to},
+                              data-size=${size},
+                              data-opening=${s.openingPending}">
+
+                <button type="button"
+                        class="rp-acc-trigger"
+                        aria-expanded="false">
+                    <span class="rp-acc-caret" aria-hidden="true">›</span>
+
+                    <span class="rp-acc-title">
+                        <span class="rp-acc-name" th:text="${s.shopName}">Shop name</span>
+                        <span class="rp-acc-sub"
+                              th:text="${s.shopAddress != null and !s.shopAddress.isEmpty() ? s.shopAddress : 'No address provided'}">
+                            Shop address
+                        </span>
+                    </span>
+
+                    <span class="rp-acc-stats">
+                        <span class="rp-acc-metric">
+                            <em>Opening</em>
+                            <strong th:text="${#numbers.formatDecimal(s.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>
+                        </span>
+                        <span class="rp-acc-metric">
+                            <em>Billed</em>
+                            <strong th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">0.00</strong>
+                        </span>
+                        <span class="rp-acc-metric">
+                            <em>Received</em>
+                            <strong class="rp-ok" th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">0.00</strong>
+                        </span>
+                        <span class="rp-acc-metric">
+                            <em>Balance</em>
+                            <strong th:classappend="${s.balance.signum() > 0} ? 'rp-due' : 'rp-ok'"
+                                    th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</strong>
+                        </span>
+                        <span class="rp-acc-metric">
+                            <em>Cut</em>
+                            <strong th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">0.00</strong>
+                        </span>
+                        <span class="rp-acc-metric rp-acc-entry-count">
+                            <em>Entries</em>
+                            <strong th:text="${s.entryCount}">0</strong>
+                        </span>
+                    </span>
+                </button>
+
+                <div class="rp-acc-body" aria-hidden="true">
+                    <div class="rp-acc-body-inner">
+                        <!-- Entries are loaded on first expansion. -->
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
 </main>
 
 <script th:inline="javascript">
     (function () {
-        const ctx = /*[[@{/}]]*/ '/';
+        'use strict';
+
+        const contextPath = /*[[@{/}]]*/ '/';
 
         document.querySelectorAll('.rp-acc-item').forEach(function (item) {
             const trigger = item.querySelector('.rp-acc-trigger');
-            const body    = item.querySelector('.rp-acc-body-inner');
+            const body = item.querySelector('.rp-acc-body');
+            const bodyInner = item.querySelector('.rp-acc-body-inner');
 
             trigger.addEventListener('click', function () {
                 const isOpen = item.classList.toggle('rp-open');
+                trigger.setAttribute('aria-expanded', String(isOpen));
+                body.setAttribute('aria-hidden', String(!isOpen));
 
                 if (isOpen && !item.dataset.loaded) {
                     item.dataset.loaded = '1';
-                    loadShop(item, body, 0);
+                    loadShop(item, bodyInner, 0);
                 }
             });
 
-            body.addEventListener('click', function (ev) {
-                const link = ev.target.closest('[data-page]');
-                if (!link) return;
-                ev.preventDefault();
-                loadShop(item, body, parseInt(link.dataset.page, 10));
+            bodyInner.addEventListener('click', function (event) {
+                const pageLink = event.target.closest('[data-page]');
+                if (!pageLink) return;
+
+                event.preventDefault();
+                const page = Number.parseInt(pageLink.dataset.page, 10);
+                if (Number.isInteger(page) && page >= 0) {
+                    loadShop(item, bodyInner, page);
+                }
             });
         });
 
         function loadShop(item, body, page) {
-            const shopId  = item.dataset.shopId;
-            const from    = item.dataset.from    || '';
-            const to      = item.dataset.to      || '';
-            const size    = item.dataset.size    || '15';
+            const shopId = item.dataset.shopId;
+            const from = item.dataset.from || '';
+            const to = item.dataset.to || '';
+            const size = item.dataset.size || '15';
             const opening = item.dataset.opening || '0';
 
-            body.innerHTML = '<div class="rp-loading">Loading&hellip;</div>';
+            body.innerHTML = '<div class="rp-loading"><span class="rp-spinner"></span><span>Loading ledger entries…</span></div>';
 
-            const url = ctx + 'reports/shop/' + shopId + '/entries'
-                + '?from='    + encodeURIComponent(from)
-                + '&to='      + encodeURIComponent(to)
-                + '&opening=' + encodeURIComponent(opening)
-                + '&page='    + page
-                + '&size='    + size;
+            const params = new URLSearchParams({
+                from: from,
+                to: to,
+                opening: opening,
+                page: String(page),
+                size: size
+            });
 
-            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                .then(function (r) {
-                    if (!r.ok) throw new Error('HTTP ' + r.status);
-                    return r.text();
+            const url = contextPath + 'reports/shop/' + encodeURIComponent(shopId) + '/entries?' + params.toString();
+
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Request failed with status ' + response.status);
+                    }
+                    return response.text();
                 })
-                .then(function (html) { body.innerHTML = html; })
-                .catch(function (err) {
-                    body.innerHTML = '<div class="rp-loading rp-error">Could not load entries.</div>';
-                    console.error(err);
+                .then(function (html) {
+                    body.innerHTML = html;
+                })
+                .catch(function (error) {
+                    body.innerHTML =
+                        '<div class="rp-loading rp-error">' +
+                        '<strong>Unable to load entries</strong>' +
+                        '<span>Please try expanding this shop again.</span>' +
+                        '<button type="button" class="rp-retry">Retry</button>' +
+                        '</div>';
+
+                    const retry = body.querySelector('.rp-retry');
+                    if (retry) {
+                        retry.addEventListener('click', function () {
+                            loadShop(item, body, page);
+                        });
+                    }
+                    console.error(error);
                 });
         }
     })();
@@ -235,3 +325,263 @@
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <title>Ledger Report - Azhar Ledger</title>-->
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--    <link rel="stylesheet" th:href="@{/css/report.css}">-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<header th:replace="~{layout/nav :: nav('report')}"></header>-->
+
+<!--<main class="container rp-page">-->
+
+<!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--    &lt;!&ndash; Header &ndash;&gt;-->
+<!--    <section class="rp-header">-->
+<!--        <div>-->
+<!--            <h2>Ledger Report</h2>-->
+<!--            <p>Search every shop's ledger by name and date range.</p>-->
+<!--        </div>-->
+<!--        <a th:href="@{/dashboard}" class="btn gray">&larr; Dashboard</a>-->
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Search &ndash;&gt;-->
+<!--    <section class="rp-search">-->
+<!--        <form th:action="@{/reports/view}" method="get" class="rp-search-form">-->
+
+<!--            &lt;!&ndash; Shop dropdown &ndash;&gt;-->
+<!--            <div class="rp-field rp-field-grow">-->
+<!--                <label for="shop">Shop</label>-->
+<!--                <select id="shop" name="shop">-->
+<!--                    <option value="" th:selected="${shop == null or shop.isEmpty()}">All shops</option>-->
+<!--                    <option th:each="s : ${shops}"-->
+<!--                            th:value="${s.name}"-->
+<!--                            th:text="${s.name}"-->
+<!--                            th:selected="${s.name == shop}"></option>-->
+<!--                </select>-->
+<!--            </div>-->
+
+<!--            <div class="rp-field">-->
+<!--                <label for="from">From date</label>-->
+<!--                <input id="from" type="date" name="from" th:value="${from}">-->
+<!--            </div>-->
+
+<!--            <div class="rp-field">-->
+<!--                <label for="to">To date</label>-->
+<!--                <input id="to" type="date" name="to" th:value="${to}">-->
+<!--            </div>-->
+
+<!--            <div class="rp-field">-->
+<!--                <label for="size">Rows</label>-->
+<!--                <select id="size" name="size">-->
+<!--                    <option th:each="n : ${#numbers.sequence(15, 75, 15)}"-->
+<!--                            th:value="${n}" th:text="${n}" th:selected="${n == size}"></option>-->
+<!--                </select>-->
+<!--            </div>-->
+
+<!--            <div class="rp-actions">-->
+<!--                <button type="submit" class="rp-btn-search">Search</button>-->
+<!--                <a th:href="@{/reports/view}" class="rp-btn-reset">Reset</a>-->
+<!--                <a th:href="@{/reports/export/excel(shop=${shop}, from=${from}, to=${to})}"-->
+<!--                   class="rp-btn-reset">&#11015; Download Excel</a>-->
+<!--            </div>-->
+
+<!--        </form>-->
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Totals (whole search result) &ndash;&gt;-->
+<!--    <section class="rp-stats">-->
+<!--        <div class="rp-stat">-->
+<!--            <span>Opening pending</span>-->
+<!--            <strong th:text="${#numbers.formatDecimal(report.totals.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--        </div>-->
+<!--        <div class="rp-stat">-->
+<!--            <span>Total billed</span>-->
+<!--            <strong th:text="${#numbers.formatDecimal(report.totals.billed,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--        </div>-->
+<!--        <div class="rp-stat">-->
+<!--            <span>Payment received</span>-->
+<!--            <strong class="rp-ok" th:text="${#numbers.formatDecimal(report.totals.received,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--        </div>-->
+<!--&lt;!&ndash;        <div class="rp-stat">&ndash;&gt;-->
+<!--&lt;!&ndash;            <span>Net (billed &minus; received)</span>&ndash;&gt;-->
+<!--&lt;!&ndash;            <strong th:classappend="${report.totals.net.signum() > 0} ? 'rp-due' : 'rp-ok'"&ndash;&gt;-->
+<!--&lt;!&ndash;                    th:text="${#numbers.formatDecimal(report.totals.net,1,'COMMA',2,'POINT')}">0.00</strong>&ndash;&gt;-->
+<!--&lt;!&ndash;        </div>&ndash;&gt;-->
+<!--        <div class="rp-stat">-->
+<!--            <span>Closing ledger balance</span>-->
+<!--            <strong th:classappend="${report.totals.closingBalance.signum() > 0} ? 'rp-due' : 'rp-ok'"-->
+<!--                    th:text="${#numbers.formatDecimal(report.totals.closingBalance,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--        </div>-->
+<!--        <div class="rp-stat">-->
+<!--            <span>Personal cut</span>-->
+<!--            <strong th:text="${#numbers.formatDecimal(report.totals.personalCut,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--        </div>-->
+<!--        <div class="rp-stat">-->
+<!--            <span>Shops</span>-->
+<!--            <strong th:text="${report.totals.shopCount}">0</strong>-->
+<!--        </div>-->
+<!--&lt;!&ndash;        <div class="rp-stat">&ndash;&gt;-->
+<!--&lt;!&ndash;            <span>Entries</span>&ndash;&gt;-->
+<!--&lt;!&ndash;            <strong th:text="${report.totals.entryCount}">0</strong>&ndash;&gt;-->
+<!--&lt;!&ndash;        </div>&ndash;&gt;-->
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Results: accordion, one item per shop &ndash;&gt;-->
+<!--    <section class="rp-accordion">-->
+
+<!--        <div class="rp-accordion-head">-->
+<!--            <h3>Ledger Entries</h3>-->
+<!--            <span class="rp-count" th:text="${report.totals.entryCount} + ' found'"></span>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Whole-page empty state &ndash;&gt;-->
+<!--        <div class="rp-empty-state" th:if="${#lists.isEmpty(report.shops)}">-->
+<!--            <strong>No entries found</strong>-->
+<!--            <span>Try a different shop or date range.</span>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; One accordion item per shop &ndash;&gt;-->
+<!--        <div class="rp-acc-item"-->
+<!--             th:each="s : ${report.shops}"-->
+<!--             th:attr="data-shop-id=${s.shopId},-->
+<!--                      data-from=${from},-->
+<!--                      data-to=${to},-->
+<!--                      data-size=${size},-->
+<!--                      data-opening=${s.openingPending}">-->
+
+<!--            <button type="button" class="rp-acc-trigger">-->
+<!--                <span class="rp-acc-caret">&#9656;</span>-->
+
+<!--                <span class="rp-acc-title">-->
+<!--                    <span class="rp-acc-name" th:text="${s.shopName}">Shop</span>-->
+<!--                    <span class="rp-acc-sub"-->
+<!--                          th:text="${s.shopAddress != null and !s.shopAddress.isEmpty()} ? ${s.shopAddress} : 'No address'"></span>-->
+<!--                </span>-->
+
+<!--                <span class="rp-acc-stats">-->
+<!--                    <span class="rp-acc-pill">-->
+<!--                        <em>Opening</em>-->
+<!--                        <strong th:text="${#numbers.formatDecimal(s.openingPending,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--                    </span>-->
+<!--                    <span class="rp-acc-pill">-->
+<!--                        <em>Billed</em>-->
+<!--                        <strong th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--                    </span>-->
+<!--                    <span class="rp-acc-pill">-->
+<!--                        <em>Received</em>-->
+<!--                        <strong class="rp-ok" th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--                    </span>-->
+<!--                    <span class="rp-acc-pill">-->
+<!--                        <em>Balance</em>-->
+<!--                        <strong th:classappend="${s.balance.signum() > 0} ? 'rp-due' : 'rp-ok'"-->
+<!--                                th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--                    </span>-->
+<!--                    <span class="rp-acc-pill">-->
+<!--                        <em>Cut</em>-->
+<!--                        <strong th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--                    </span>-->
+<!--                    <span class="rp-acc-pill">-->
+<!--                        <em>Entries</em>-->
+<!--                        <strong th:text="${s.entryCount}">0</strong>-->
+<!--                    </span>-->
+<!--                </span>-->
+<!--            </button>-->
+
+<!--            <div class="rp-acc-body">-->
+<!--                <div class="rp-acc-body-inner">-->
+<!--                    &lt;!&ndash; Lazy-loaded via AJAX on first expand &ndash;&gt;-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--    </section>-->
+
+<!--</main>-->
+
+<!--<script th:inline="javascript">-->
+<!--    (function () {-->
+<!--        const ctx = /*[[@{/}]]*/ '/';-->
+
+<!--        document.querySelectorAll('.rp-acc-item').forEach(function (item) {-->
+<!--            const trigger = item.querySelector('.rp-acc-trigger');-->
+<!--            const body    = item.querySelector('.rp-acc-body-inner');-->
+
+<!--            trigger.addEventListener('click', function () {-->
+<!--                const isOpen = item.classList.toggle('rp-open');-->
+
+<!--                if (isOpen && !item.dataset.loaded) {-->
+<!--                    item.dataset.loaded = '1';-->
+<!--                    loadShop(item, body, 0);-->
+<!--                }-->
+<!--            });-->
+
+<!--            body.addEventListener('click', function (ev) {-->
+<!--                const link = ev.target.closest('[data-page]');-->
+<!--                if (!link) return;-->
+<!--                ev.preventDefault();-->
+<!--                loadShop(item, body, parseInt(link.dataset.page, 10));-->
+<!--            });-->
+<!--        });-->
+
+<!--        function loadShop(item, body, page) {-->
+<!--            const shopId  = item.dataset.shopId;-->
+<!--            const from    = item.dataset.from    || '';-->
+<!--            const to      = item.dataset.to      || '';-->
+<!--            const size    = item.dataset.size    || '15';-->
+<!--            const opening = item.dataset.opening || '0';-->
+
+<!--            body.innerHTML = '<div class="rp-loading">Loading&hellip;</div>';-->
+
+<!--            const url = ctx + 'reports/shop/' + shopId + '/entries'-->
+<!--                + '?from='    + encodeURIComponent(from)-->
+<!--                + '&to='      + encodeURIComponent(to)-->
+<!--                + '&opening=' + encodeURIComponent(opening)-->
+<!--                + '&page='    + page-->
+<!--                + '&size='    + size;-->
+
+<!--            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })-->
+<!--                .then(function (r) {-->
+<!--                    if (!r.ok) throw new Error('HTTP ' + r.status);-->
+<!--                    return r.text();-->
+<!--                })-->
+<!--                .then(function (html) { body.innerHTML = html; })-->
+<!--                .catch(function (err) {-->
+<!--                    body.innerHTML = '<div class="rp-loading rp-error">Could not load entries.</div>';-->
+<!--                    console.error(err);-->
+<!--                });-->
+<!--        }-->
+<!--    })();-->
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->
