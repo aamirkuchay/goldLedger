@@ -61,6 +61,8 @@
             <div class="rp-actions">
                 <button type="submit" class="rp-btn-search">Search</button>
                 <a th:href="@{/reports/view}" class="rp-btn-reset">Reset</a>
+                <a th:href="@{/reports/export/excel(shop=${shop}, from=${from}, to=${to})}"
+                   class="rp-btn-reset">&#11015; Download Excel</a>
             </div>
 
         </form>

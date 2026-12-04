@@ -136,21 +136,6 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 
 
 //    /** All shops matching the search, each with its own subtotals + entry count. */
-//    @Query("select new com.ledger.dto.ShopSummary(" +
-//            "  e.shop.id, e.shop.name, e.shop.address, " +
-//            "  coalesce(sum(e.subtotal), 0), " +
-//            "  coalesce(sum(e.paymentReceived), 0), " +
-//            "  coalesce(sum(e.personalCut), 0), " +
-//            "  count(e)) " +
-//            "from LedgerEntry e " +
-//            "where lower(e.shop.name) like :pattern " +
-//            "and e.entryDate between :fromDate and :toDate " +
-//            "group by e.shop.id, e.shop.name, e.shop.address " +
-//            "order by e.shop.name asc")
-//    List<ShopSummary> listShops(@Param("pattern") String pattern,
-//                                @Param("fromDate") LocalDate fromDate,
-//                                @Param("toDate") LocalDate toDate);
-
 
     @Query("""
     select new com.ledger.dto.ShopSummary(

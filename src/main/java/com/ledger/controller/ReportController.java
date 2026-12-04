@@ -4,16 +4,18 @@ import com.ledger.dto.LedgerReportDto;
 import com.ledger.dto.ShopEntriesDto;
 import com.ledger.exception.BusinessException;
 import com.ledger.repository.ShopRepository;
+import com.ledger.service.LedgerExcelService;
 import com.ledger.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,8 +28,12 @@ public class ReportController {
     ReportService reportService;
     @Autowired
     ShopRepository shopRepository;
+    @Autowired
+    LedgerExcelService ledgerExcelService;
 
-    /** Full page: list of matching shops (accordion headers) + grand totals. */
+    /**
+     * Full page: list of matching shops (accordion headers) + grand totals.
+     */
     @GetMapping("/view")
     public String report(@RequestParam(required = false) String shop,
                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -54,7 +60,9 @@ public class ReportController {
         return "report/reportView";
     }
 
-    /** AJAX: one shop's paged entries. Returns a Thymeleaf fragment. */
+    /**
+     * AJAX: one shop's paged entries. Returns a Thymeleaf fragment.
+     */
     @GetMapping("/shop/{shopId}/entries")
     public String shopEntries(@PathVariable Long shopId,
                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -70,7 +78,27 @@ public class ReportController {
         s.setBalance(op.add(s.getBilled()).subtract(s.getReceived()));
         model.addAttribute("s", s);
         model.addAttribute("fromParam", from == null ? "" : from.toString());
-        model.addAttribute("toParam",   to   == null ? "" : to.toString());
+        model.addAttribute("toParam", to == null ? "" : to.toString());
         return "report/fragments :: shopEntries";
+    }
+
+
+    @GetMapping("/export/excel")
+    @ResponseBody
+    public ResponseEntity<byte[]> exportExcel(
+            @RequestParam(required = false) String shop,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) throws Exception {
+
+        byte[] bytes = ledgerExcelService.exportExcel(shop, from, to);
+
+        String fileName = "ledger-report-" + LocalDate.now() + ".xlsx";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(fileName).build().toString())
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .contentLength(bytes.length)
+                .body(bytes);
     }
 }
