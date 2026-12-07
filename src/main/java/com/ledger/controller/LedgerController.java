@@ -206,11 +206,6 @@ public class LedgerController {
         int receivedPieces = ((Number) tot[4]).intValue();
         int pendingPieces = orderedPieces - receivedPieces;
         BigDecimal balance = opening.add(billed).subtract(received);
-//        Object[] tot = entryRepository.periodTotals(shopId, f, t).get(0);
-//        BigDecimal billed = nz((BigDecimal) tot[0]);
-//        BigDecimal received = nz((BigDecimal) tot[1]);
-//        BigDecimal cutTotal = nz((BigDecimal) tot[2]);
-//        BigDecimal balance = opening.add(billed).subtract(received);
 
         // NEWEST FIRST: descending by entryDate, then id
         Sort newestFirst = Sort.by("entryDate").descending().and(Sort.by("id").descending());

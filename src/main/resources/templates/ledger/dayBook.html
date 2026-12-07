@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -94,12 +95,13 @@
                   th:text="${daybook.balance.signum() > 0} ? 'Billed but not yet collected' : 'Fully collected'">Note</span>
         </div>
 
-        <div class="db-figure db-side">
+        <div class="db-figure db-side" sec:authorize="hasRole('ADMIN')">
             <span class="db-label">Personal cut</span>
             <strong class="db-amount db-small"
                     th:text="${#numbers.formatDecimal(daybook.cut,1,'COMMA',2,'POINT')}">0.00</strong>
             <span class="db-note">Cut &times; pieces</span>
         </div>
+
 
     </section>
 

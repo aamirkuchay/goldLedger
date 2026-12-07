@@ -94,7 +94,7 @@
             </div>
         </div>
 
-        <div class="shop-stat-card">
+        <div class="shop-stat-card" sec:authorize="hasRole('ADMIN')">
             <div class="shop-stat-icon cut-icon">PC</div>
             <div class="shop-stat-info">
                 <span>Total Extra</span>
@@ -207,7 +207,7 @@
                     <th scope="col" class="num">RCVD PCS</th>
                     <th scope="col" class="num">PENDING PCS</th>
                     <th scope="col" class="num">RATE</th>
-                    <th scope="col" class="num">CUT</th>
+                    <th sec:authorize="hasRole('ADMIN')" scope="col" class="num">Extra</th>
                     <th scope="col" class="num">SUBTOTAL</th>
                     <th scope="col" class="num">RECEIVED</th>
                     <th scope="col" class="num">BALANCE</th>
@@ -271,7 +271,7 @@
                         ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT')
                         : '-'}"></td>
 
-                    <td class="num cut-cell"
+                    <td  class="num cut-cell" sec:authorize="hasRole('ADMIN')"
                         th:text="${e.pieceQuantity > 0
                         ? #numbers.formatDecimal(e.personalCut,1,'COMMA',2,'POINT')
                         : '-'}"></td>

@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -102,7 +103,7 @@
                     <th scope="col" class="num">Opening Pending Amount</th>
                     <th scope="col" class="num">Billed</th>
                     <th scope="col" class="num">Received</th>
-                    <th scope="col" class="num">Extra</th>
+                    <th sec:authorize="hasRole('ADMIN')" scope="col" class="num">Extra</th>
                     <th scope="col" class="num">Pcs Ordered</th>
                     <th scope="col" class="num">Pcs Received</th>
                     <th scope="col" class="num">Pcs Pending</th>
@@ -177,7 +178,7 @@
                         th:text="${#numbers.formatDecimal(received[s.id],1,'COMMA',2,'POINT')}">
                     </td>
 
-                    <td class="num"
+                    <td sec:authorize="hasRole('ADMIN')" class="num"
                         th:text="${#numbers.formatDecimal(cut[s.id],1,'COMMA',2,'POINT')}">
                     </td>
 
