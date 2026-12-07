@@ -1,5 +1,6 @@
 package com.ledger.service;
 
+import com.ledger.dto.DaybookDto;
 import com.ledger.dto.LedgerSummaryDto;
 import com.ledger.entity.LedgerEntry;
 import com.ledger.entity.MovementType;
@@ -106,11 +107,22 @@ public class LedgerService {
         LocalDate f = from == null ? MIN : from;
         LocalDate t = to == null ? MAX : to;
 
+
+
+
         // per-shop totals inside the period: shopId -> [billed, received, cut]
         Map<Long, BigDecimal[]> period = new HashMap<>();
+        Map<Long, long[]> pieces = new HashMap<>();   // shopId -> [ordered, received]
         for (Object[] r : ledgerEntryRepository.shopTotalsBetween(f, t)) {
-            period.put((Long) r[0], new BigDecimal[]{money(r[1]), money(r[2]), money(r[3])});
+            Long id = (Long) r[0];
+            period.put(id, new BigDecimal[]{money(r[1]), money(r[2]), money(r[3])});
+            pieces.put(id, new long[]{r[4] == null ? 0 : ((Number) r[4]).longValue(),
+                    r[5] == null ? 0 : ((Number) r[5]).longValue()});
         }
+//        Map<Long, BigDecimal[]> period = new HashMap<>();
+//        for (Object[] r : ledgerEntryRepository.shopTotalsBetween(f, t)) {
+//            period.put((Long) r[0], new BigDecimal[]{money(r[1]), money(r[2]), money(r[3])});
+//        }
 
         // per-shop (billed - received) before the From date: shopId -> net
         Map<Long, BigDecimal> before = new HashMap<>();
@@ -134,13 +146,15 @@ public class LedgerService {
             BigDecimal opening = pending.add(before.getOrDefault(s.getId(), BigDecimal.ZERO));
             BigDecimal[] p = period.getOrDefault(s.getId(),
                     new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO});
+            long[] pc = pieces.getOrDefault(s.getId(), new long[]{0, 0});
 
             totOpening = totOpening.add(opening);   // every shop counts, even with no entries
 
             // list a shop if it has entries in the period or carries a balance
             boolean active = period.containsKey(s.getId()) || opening.signum() != 0;
             if (active) {
-                dto.getShops().add(new LedgerSummaryDto.ShopRow(s.getName(), opening, p[0], p[1], p[2]));
+                dto.getShops().add(new LedgerSummaryDto.ShopRow(
+                        s.getName(), opening, p[0], p[1], p[2], pc[0], pc[1]));
             }
         }
         dto.setOpening(totOpening);
@@ -151,14 +165,82 @@ public class LedgerService {
             dto.setBilled(money(r[0]));
             dto.setReceived(money(r[1]));
             dto.setCut(money(r[2]));
+//            dto.setEntryCount(((Number) r[3]).longValue());
+
             dto.setEntryCount(((Number) r[3]).longValue());
+            long ordered  = ((Number) r[4]).longValue();
+            long receivedPcs = ((Number) r[5]).longValue();
+            dto.setOrderedPieces(ordered);
+            dto.setReceivedPieces(receivedPcs);
+            dto.setPendingPieces(ordered - receivedPcs);
         }
         return dto;
     }
 
 
 
+
+    //================================DAYBOOK===========================================
+
+    /** Daybook: totals of ALL shops for one day. date = null means today. */
+    @Transactional(readOnly = true)
+    public DaybookDto getDaybook(LocalDate date) {
+        LocalDate day = date == null ? LocalDate.now() : date;
+
+        DaybookDto dto = new DaybookDto();
+        dto.setDate(day);
+        dto.setToday(day.equals(LocalDate.now()));
+
+        // overall totals: [billed, received, cut, entryCount, orderedPieces, receivedPieces]
+        List<Object[]> rows = ledgerEntryRepository.summaryBetween(day, day);
+        if (!rows.isEmpty()) {
+            Object[] r = rows.get(0);
+            dto.setBilled(money(r[0]));
+            dto.setReceived(money(r[1]));
+            dto.setCut(money(r[2]));
+            dto.setEntryCount(num(r[3]));
+            dto.setOrderedPieces(num(r[4]));
+            dto.setReceivedPieces(num(r[5]));
+        }
+
+        // every inventory item, with zeros for items that had no entries that day
+        Map<Long, long[]> byProduct = new HashMap<>();
+        for (Object[] r : ledgerEntryRepository.productPieceTotalsBetween(day, day)) {
+            byProduct.put((Long) r[0], new long[]{num(r[1]), num(r[2])});
+        }
+//        for (Product p : products.findAllByOrderByIdAsc()) {
+//            long[] pc = byProduct.getOrDefault(p.getId(), new long[]{0, 0});
+//            dto.getProducts().add(new DaybookDto.ProductRow(p.getName(), p.getQuantity(), pc[0], pc[1]));
+//        }
+        for (Product p : products.findAllByOrderByIdAsc()) {
+            long[] pc = byProduct.get(p.getId());
+            if (pc == null || (pc[0] == 0 && pc[1] == 0)) continue;   // not ordered on this day
+            dto.getProducts().add(new DaybookDto.ProductRow(p.getName(), p.getQuantity(), pc[0], pc[1]));
+        }
+
+        // only shops that had entries that day
+        Map<Long, Shop> shopById = new HashMap<>();
+        for (Shop s : shops.findAll()) shopById.put(s.getId(), s);
+
+        for (Object[] r : ledgerEntryRepository.shopTotalsBetween(day, day)) {
+            Shop s = shopById.get((Long) r[0]);
+            if (s == null) continue;
+            dto.getShops().add(new DaybookDto.ShopRow(
+                    s.getId(), s.getName(),
+                    money(r[1]), money(r[2]), money(r[3]),
+                    num(r[4]), num(r[5])));
+        }
+        dto.getShops().sort(Comparator.comparing(DaybookDto.ShopRow::getName, String.CASE_INSENSITIVE_ORDER));
+        return dto;
+    }
+
+
+
     // ---------------- helpers ----------------
+
+    private static long num(Object v) {
+        return v == null ? 0 : ((Number) v).longValue();
+    }
 
     private static BigDecimal money(Object v) {
         BigDecimal b = v == null ? BigDecimal.ZERO : new BigDecimal(v.toString());
@@ -195,6 +277,11 @@ public class LedgerService {
             throw new BusinessException("Enter piece quantity, payment received, or both");
         if (f.getPieceQuantity() > 0 && productId == null)
             throw new BusinessException("Select an inventory item for the pieces");
+        if (f.getPiecesReceived() < 0)
+            throw new BusinessException("Received pieces cannot be negative");
+
+        if (f.getPiecesReceived() > f.getPieceQuantity())
+            throw new BusinessException("Received pieces cannot exceed ordered pieces");
     }
 
     private void copy(LedgerEntry e, LedgerEntry f, Product product) {
@@ -205,5 +292,6 @@ public class LedgerService {
         e.setPieceQuantity(f.getPieceQuantity());
         e.setPaymentReceived(f.getPaymentReceived().setScale(2, RoundingMode.HALF_UP));
         e.setProduct(product);
+        e.setPiecesReceived(f.getPiecesReceived());
     }
 }

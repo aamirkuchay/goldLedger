@@ -223,21 +223,44 @@
                     </div>
 
                     <div class="field">
-                        <label for="ratePerPiece">Personal Cut</label>
+                        <label for="ratePerPiece">Extra</label>
                         <input th:field="*{personalCut}" type="number" min="0" step="0.01" id="personalCut">
                         <div class="field-error" th:if="${#fields.hasErrors('personalCut')}" th:errors="*{personalCut}"></div>
                     </div>
 
-
                     <div class="field">
-                        <label for="pieceQuantity">Piece quantity</label>
+                        <label for="pieceQuantity">Pieces ordered</label>
                         <input th:field="*{pieceQuantity}" type="number" min="0" step="1" id="pieceQuantity">
                         <div class="field-error" th:if="${#fields.hasErrors('pieceQuantity')}" th:errors="*{pieceQuantity}"></div>
                     </div>
+                    <div class="field">
+                        <label for="piecesReceived">Pieces received <span class="hint">delivered so far</span></label>
+                        <input th:field="*{piecesReceived}" type="number" min="0" step="1" id="piecesReceived">
+                        <div class="field-error" th:if="${#fields.hasErrors('piecesReceived')}" th:errors="*{piecesReceived}"></div>
+                    </div>
+                    <div class="field">
+                        <label for="pendingPieces">Pending pieces <span class="hint">auto-calculated</span></label>
+                        <input id="pendingPieces" readonly value="0">
+                    </div>
+                    <div class="field">
+                        <label for="pendingValue">Pending value <span class="hint">rate &times; pending</span></label>
+                        <input id="pendingValue" readonly value="0.00">
+                    </div>
                     <div class="field full">
-                        <label for="subtotal">Subtotal (rate &times; pieces) <span class="hint">auto-calculated</span></label>
+                        <label for="subtotal">Subtotal (rate &times; pieces ordered) <span class="hint">auto-calculated</span></label>
                         <input id="subtotal" readonly value="0.00">
                     </div>
+
+<!--                    <div class="field">-->
+<!--                        <label for="pieceQuantity">Piece quantity</label>-->
+<!--                        <input th:field="*{pieceQuantity}" type="number" min="0" step="1" id="pieceQuantity">-->
+<!--                        <div class="field-error" th:if="${#fields.hasErrors('pieceQuantity')}" th:errors="*{pieceQuantity}"></div>-->
+<!--                    </div>-->
+<!--                    <div class="field full">-->
+<!--                        <label for="subtotal">Subtotal (rate &times; pieces) <span class="hint">auto-calculated</span></label>-->
+<!--&lt;!&ndash;                        <label for="subtotal">Subtotal (rate &times; pieces) <span class="hint">auto-calculated</span></label>&ndash;&gt;-->
+<!--                        <input id="subtotal" readonly value="0.00">-->
+<!--                    </div>-->
                 </div>
             </fieldset>
 
@@ -265,13 +288,35 @@
 </main>
 
 
+<!--<script>-->
+<!--    const r = document.getElementById('ratePerPiece');-->
+<!--    const c = document.getElementById('personalCut');-->
+<!--    const q = document.getElementById('pieceQuantity');-->
+<!--    const s = document.getElementById('subtotal');-->
+<!--    function calc() {-->
+<!--        // s.value = (((+r.value || 0) + (+c.value || 0)) * (+q.value || 0)).toFixed(2);-->
+<!--        s.value = ((+r.value || 0) * (+q.value || 0)).toFixed(2);-->
+<!--    }-->
+<!--    [r, c, q].forEach(el => el.addEventListener('input', calc));-->
+<!--    calc();-->
+<!--</script>-->
 <script>
-    const r = document.getElementById('ratePerPiece');
-    const c = document.getElementById('personalCut');
-    const q = document.getElementById('pieceQuantity');
-    const s = document.getElementById('subtotal');
-    function calc() { s.value = (((+r.value || 0) + (+c.value || 0)) * (+q.value || 0)).toFixed(2); }
-    [r, c, q].forEach(el => el.addEventListener('input', calc));
+    const r  = document.getElementById('ratePerPiece');
+    const q  = document.getElementById('pieceQuantity');
+    const pr = document.getElementById('piecesReceived');
+    const s  = document.getElementById('subtotal');
+    const pp = document.getElementById('pendingPieces');
+    const pv = document.getElementById('pendingValue');
+
+    function calc() {
+        const rate = +r.value || 0, qty = +q.value || 0, rec = +pr.value || 0;
+        const pending = qty - rec;
+        s.value  = (rate * qty).toFixed(2);
+        pp.value = pending;
+        pp.style.color = pending < 0 ? '#b71c1c' : '';   // red if received > ordered
+        pv.value = (rate * Math.max(pending, 0)).toFixed(2);
+    }
+    [r, q, pr].forEach(el => el.addEventListener('input', calc));
     calc();
 </script>
 </body>

@@ -49,7 +49,11 @@ public class LedgerEntry {
     private int pieceQuantity;
 
     @Column(nullable = false, precision = 14, scale = 2)
-    private BigDecimal subtotal = BigDecimal.ZERO;   // (rate + cut) * pieces
+    private BigDecimal subtotal = BigDecimal.ZERO;   // (rate  * pieces
+
+    @Min(value = 0, message = "Received pieces cannot be negative")
+    @Column(name = "pieces_received", nullable = false)
+    private int piecesReceived = 0;
 
     @DecimalMin(value = "0.00", message = "Payment cannot be negative")
     @Column(name = "payment_received", nullable = false, precision = 14, scale = 2)
@@ -67,13 +71,26 @@ public class LedgerEntry {
         calculateSubtotal();
     }
 
+    /** Pending pieces on this entry (ordered - received). Calculated, not stored. */
+    public int getPendingPieces() {
+        return pieceQuantity - piecesReceived;
+    }
+
+    /** Value of pieces not yet delivered (rate x pending pieces). Calculated, not stored. */
+    public BigDecimal getPendingValue() {
+        BigDecimal rate = ratePerPiece == null ? BigDecimal.ZERO : ratePerPiece;
+        return rate.multiply(BigDecimal.valueOf(getPendingPieces())).setScale(2, RoundingMode.HALF_UP);
+    }
+
     @PreUpdate
     void onUpdate() { calculateSubtotal(); }
 
     private void calculateSubtotal() {
+
         BigDecimal rate = ratePerPiece == null ? BigDecimal.ZERO : ratePerPiece;
-        BigDecimal cut  = personalCut  == null ? BigDecimal.ZERO : personalCut;
-        subtotal = rate.add(cut).multiply(BigDecimal.valueOf(pieceQuantity)).setScale(2, RoundingMode.HALF_UP);
+        subtotal = rate.multiply(BigDecimal.valueOf(pieceQuantity)).setScale(2, RoundingMode.HALF_UP);
+//        BigDecimal cut  = personalCut  == null ? BigDecimal.ZERO : personalCut;
+//        subtotal = rate.add(cut).multiply(BigDecimal.valueOf(pieceQuantity)).setScale(2, RoundingMode.HALF_UP);
     }
 
     /** Total cut of this entry (cut x pieces). Calculated, not stored. */
@@ -104,4 +121,12 @@ public class LedgerEntry {
     public String getCreatedBy() { return createdBy; }
     public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    public int getPiecesReceived() {
+        return piecesReceived;
+    }
+
+    public void setPiecesReceived(int piecesReceived) {
+        this.piecesReceived = piecesReceived;
+    }
 }

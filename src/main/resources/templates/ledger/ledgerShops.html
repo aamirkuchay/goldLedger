@@ -102,7 +102,10 @@
                     <th scope="col" class="num">Opening Pending Amount</th>
                     <th scope="col" class="num">Billed</th>
                     <th scope="col" class="num">Received</th>
-                    <th scope="col" class="num">Personal Cut</th>
+                    <th scope="col" class="num">Extra</th>
+                    <th scope="col" class="num">Pcs Ordered</th>
+                    <th scope="col" class="num">Pcs Received</th>
+                    <th scope="col" class="num">Pcs Pending</th>
                     <th scope="col" class="num">Balance</th>
                     <th scope="col" class="actions-col">Actions</th>
                 </tr>
@@ -177,6 +180,12 @@
                     <td class="num"
                         th:text="${#numbers.formatDecimal(cut[s.id],1,'COMMA',2,'POINT')}">
                     </td>
+
+                    <td class="num" th:text="${orderedPieces[s.id]}"></td>
+                    <td class="num" th:text="${receivedPieces[s.id]}"></td>
+                    <td class="num"
+                        th:classappend="${pendingPieces[s.id] > 0} ? 'due' : 'clear'"
+                        th:text="${pendingPieces[s.id]}"></td>
 
                     <td class="num"
                         th:classappend="${balance[s.id].signum() > 0} ? 'due' : 'clear'"

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Daybook - Azhar Ledger</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/daybook.css}">
+</head>
+
+<body>
+
+<header th:replace="~{layout/nav :: nav('ledger')}"></header>
+
+<main class="container daybook-page">
+
+    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+
+    <!-- ===== Header + day toolbar ===== -->
+    <section class="db-header">
+
+        <div class="db-title">
+            <h2>Daybook</h2>
+            <p class="db-date">
+                <span th:text="${#temporals.format(daybook.date, 'EEEE, dd MMMM yyyy')}">Monday, 07 December 2026</span>
+                <span class="db-badge" th:if="${daybook.today}">Today</span>
+            </p>
+        </div>
+
+        <form class="db-picker" th:action="@{/ledger/daybook}" method="get">
+
+            <div class="db-seg" role="group" aria-label="Choose day">
+                <a class="db-seg-btn" th:href="@{/ledger/daybook(date=${daybook.date.minusDays(1)})}"
+                   aria-label="Previous day" title="Previous day">&lsaquo;</a>
+
+                <label class="db-sr" for="date">Choose a day</label>
+                <input id="date" type="date" name="date" th:value="${daybook.date}"
+                       onchange="this.form.submit()">
+
+                <a class="db-seg-btn" th:href="@{/ledger/daybook(date=${daybook.date.plusDays(1)})}"
+                   aria-label="Next day" title="Next day">&rsaquo;</a>
+            </div>
+
+            <a class="db-today" th:href="@{/ledger/daybook}"
+               th:classappend="${daybook.today} ? ' is-current'"
+               th:attr="aria-current=(${daybook.today} ? 'date' : null)">Today</a>
+
+            <span class="db-divider" aria-hidden="true"></span>
+
+            <button type="button" class="db-print" onclick="window.print()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9V3h12v6"/>
+                    <rect x="6" y="14" width="12" height="7"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                </svg>
+                Print
+            </button>
+        </form>
+
+    </section>
+
+
+    <!-- ===== Money: billed - received = balance ===== -->
+    <section class="db-sheet" aria-label="Day totals">
+
+        <div class="db-figure">
+            <span class="db-label">Total billed</span>
+            <strong class="db-amount" th:text="${#numbers.formatDecimal(daybook.billed,1,'COMMA',2,'POINT')}">0.00</strong>
+            <span class="db-note"><span th:text="${daybook.entryCount}">0</span>
+                <span th:text="${daybook.entryCount == 1 ? 'entry' : 'entries'}">entries</span> across
+                <span th:text="${#lists.size(daybook.shops)}">0</span> shops</span>
+        </div>
+
+        <span class="db-op" aria-hidden="true">&minus;</span>
+
+        <div class="db-figure">
+            <span class="db-label">Payment received</span>
+            <strong class="db-amount db-in" th:text="${#numbers.formatDecimal(daybook.received,1,'COMMA',2,'POINT')}">0.00</strong>
+            <span class="db-note">Cash collected on the day</span>
+        </div>
+
+        <span class="db-op" aria-hidden="true">=</span>
+
+        <div class="db-figure db-result">
+            <span class="db-label">Day balance</span>
+            <strong class="db-amount"
+                    th:classappend="${daybook.balance.signum() > 0} ? ' db-due' : ' db-clear'"
+                    th:text="${#numbers.formatDecimal(daybook.balance,1,'COMMA',2,'POINT')}">0.00</strong>
+            <span class="db-note"
+                  th:text="${daybook.balance.signum() > 0} ? 'Billed but not yet collected' : 'Fully collected'">Note</span>
+        </div>
+
+        <div class="db-figure db-side">
+            <span class="db-label">Personal cut</span>
+            <strong class="db-amount db-small"
+                    th:text="${#numbers.formatDecimal(daybook.cut,1,'COMMA',2,'POINT')}">0.00</strong>
+            <span class="db-note">Cut &times; pieces</span>
+        </div>
+
+    </section>
+
+
+    <!-- ===== Pieces: fulfilment ===== -->
+    <section class="db-card" aria-label="Piece fulfilment">
+
+        <div class="db-card-head">
+            <h3>Pieces</h3>
+            <span class="db-muted" th:text="${daybook.fulfilmentPercent + '% delivered'}">0% delivered</span>
+        </div>
+
+        <div class="db-progress" role="img"
+             th:attr="aria-label=${daybook.receivedPieces + ' of ' + daybook.orderedPieces + ' pieces received'}">
+            <span class="db-progress-bar" th:style="'width:' + ${daybook.fulfilmentPercent} + '%'"></span>
+        </div>
+
+        <dl class="db-pieces">
+            <div>
+                <dt>Ordered</dt>
+                <dd th:text="${daybook.orderedPieces}">0</dd>
+            </div>
+            <div>
+                <dt>Received</dt>
+                <dd class="db-in" th:text="${daybook.receivedPieces}">0</dd>
+            </div>
+            <div>
+                <dt>Pending</dt>
+                <dd th:classappend="${daybook.pendingPieces > 0} ? 'db-due' : 'db-clear'"
+                    th:text="${daybook.pendingPieces}">0</dd>
+            </div>
+        </dl>
+
+    </section>
+
+
+    <!-- ===== Items ===== -->
+    <section class="db-card" aria-label="Items">
+
+        <div class="db-card-head">
+            <h3>Items</h3>
+            <span class="db-muted">Only items ordered on this day</span>
+        </div>
+
+        <div class="db-table-wrap">
+            <table class="db-table">
+                <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col" class="num">Ordered</th>
+                    <th scope="col" class="num">Received</th>
+                    <th scope="col" class="num">Pending</th>
+                    <th scope="col" class="num">In stock</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(daybook.products)}">
+                    <td colspan="5" class="db-empty">
+                        <strong>No items ordered on this day</strong>
+                    </td>
+                </tr>
+                <tr th:each="p : ${daybook.products}">
+                    <td class="db-name" th:text="${p.name}">1 Gram</td>
+                    <td class="num" th:text="${p.ordered}">0</td>
+                    <td class="num" th:text="${p.received}">0</td>
+                    <td class="num">
+                        <span th:classappend="${p.pending > 0} ? 'db-pill db-pill-due' : 'db-pill'"
+                              th:text="${p.pending}">0</span>
+                    </td>
+                    <td class="num db-muted" th:text="${p.stock}">0</td>
+                </tr>
+                </tbody>
+                <tfoot th:unless="${#lists.isEmpty(daybook.products)}">
+                <tr>
+                    <th scope="row">Total</th>
+                    <td class="num" th:text="${daybook.orderedPieces}">0</td>
+                    <td class="num" th:text="${daybook.receivedPieces}">0</td>
+                    <td class="num" th:text="${daybook.pendingPieces}">0</td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    </section>
+
+
+    <!-- ===== Shops ===== -->
+    <section class="db-card" aria-label="Shops">
+
+        <div class="db-card-head">
+            <h3>Shops</h3>
+            <span class="db-muted">Only shops with entries on this day</span>
+        </div>
+
+        <div class="db-table-wrap">
+            <table class="db-table">
+                <thead>
+                <tr>
+                    <th scope="col">Shop</th>
+                    <th scope="col" class="num">Billed</th>
+                    <th scope="col" class="num">Received</th>
+                    <th scope="col" class="num">Balance</th>
+                    <th scope="col" class="num">Ordered</th>
+                    <th scope="col" class="num">Received</th>
+                    <th scope="col" class="num">Pending</th>
+                    <th scope="col" class="db-action-col"><span class="db-sr">Open</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(daybook.shops)}">
+                    <td colspan="8" class="db-empty">
+                        <strong>No entries on this day</strong>
+                        <span>Add a sale or a payment from a shop's ledger and it will show up here.</span>
+                        <a class="btn small" th:href="@{/ledger}">Go to shops</a>
+                    </td>
+                </tr>
+                <tr th:each="s : ${daybook.shops}">
+                    <td class="db-name" th:text="${s.name}">Shop</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num db-in" th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num"
+                        th:classappend="${s.balance.signum() > 0} ? 'db-due' : 'db-clear'"
+                        th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num" th:text="${s.ordered}">0</td>
+                    <td class="num" th:text="${s.receivedPieces}">0</td>
+                    <td class="num">
+                        <span th:classappend="${s.pending > 0} ? 'db-pill db-pill-due' : 'db-pill'"
+                              th:text="${s.pending}">0</span>
+                    </td>
+                    <td class="db-action-col">
+                        <a class="db-open" th:href="@{/ledger/shop/{id}(id=${s.id}, from=${daybook.date}, to=${daybook.date})}">
+                            Open ledger
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot th:unless="${#lists.isEmpty(daybook.shops)}">
+                <tr>
+                    <th scope="row">Total</th>
+                    <td class="num" th:text="${#numbers.formatDecimal(daybook.billed,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(daybook.received,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(daybook.balance,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num" th:text="${daybook.orderedPieces}">0</td>
+                    <td class="num" th:text="${daybook.receivedPieces}">0</td>
+                    <td class="num" th:text="${daybook.pendingPieces}">0</td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+
+<!--    <title>Daybook - Azhar Ledger</title>-->
+
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--    <link rel="stylesheet" th:href="@{/css/daybook.css}">-->
+<!--</head>-->
+
+<!--<body>-->
+
+<!--<header th:replace="~{layout/nav :: nav('ledger')}"></header>-->
+
+<!--<main class="container daybook-page">-->
+
+<!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--    &lt;!&ndash; ===== Header + day picker ===== &ndash;&gt;-->
+<!--    <section class="db-header">-->
+
+<!--        <div class="db-title">-->
+<!--            <h2>Daybook</h2>-->
+<!--            <p class="db-date">-->
+<!--                <span th:text="${#temporals.format(daybook.date, 'EEEE, dd MMMM yyyy')}">Monday, 07 December 2026</span>-->
+<!--                <span class="db-badge" th:if="${daybook.today}">Today</span>-->
+<!--            </p>-->
+<!--        </div>-->
+
+<!--        <form class="db-picker" th:action="@{/ledger/daybook}" method="get">-->
+
+<!--            <a class="db-step" th:href="@{/ledger/daybook(date=${daybook.date.minusDays(1)})}"-->
+<!--               aria-label="Previous day" title="Previous day">&lsaquo;</a>-->
+
+<!--            <label class="db-sr" for="date">Choose a day</label>-->
+<!--            <input id="date" type="date" name="date" th:value="${daybook.date}" onchange="this.form.submit()">-->
+
+<!--            <a class="db-step" th:href="@{/ledger/daybook(date=${daybook.date.plusDays(1)})}"-->
+<!--               aria-label="Next day" title="Next day">&rsaquo;</a>-->
+
+<!--            <a class="db-link" th:unless="${daybook.today}" th:href="@{/ledger/daybook}">Back to today</a>-->
+
+<!--            <button type="button" class="db-print" onclick="window.print()">Print</button>-->
+<!--        </form>-->
+
+<!--    </section>-->
+
+
+<!--    &lt;!&ndash; ===== Money: billed - received = balance ===== &ndash;&gt;-->
+<!--    <section class="db-sheet" aria-label="Day totals">-->
+
+<!--        <div class="db-figure">-->
+<!--            <span class="db-label">Total billed</span>-->
+<!--            <strong class="db-amount" th:text="${#numbers.formatDecimal(daybook.billed,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--            <span class="db-note"><span th:text="${daybook.entryCount}">0</span>-->
+<!--                <span th:text="${daybook.entryCount == 1 ? 'entry' : 'entries'}">entries</span> across-->
+<!--                <span th:text="${#lists.size(daybook.shops)}">0</span> shops</span>-->
+<!--        </div>-->
+
+<!--        <span class="db-op" aria-hidden="true">&minus;</span>-->
+
+<!--        <div class="db-figure">-->
+<!--            <span class="db-label">Payment received</span>-->
+<!--            <strong class="db-amount db-in" th:text="${#numbers.formatDecimal(daybook.received,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--            <span class="db-note">Cash collected on the day</span>-->
+<!--        </div>-->
+
+<!--        <span class="db-op" aria-hidden="true">=</span>-->
+
+<!--        <div class="db-figure db-result">-->
+<!--            <span class="db-label">Day balance</span>-->
+<!--            <strong class="db-amount"-->
+<!--                    th:classappend="${daybook.balance.signum() > 0} ? ' db-due' : ' db-clear'"-->
+<!--                    th:text="${#numbers.formatDecimal(daybook.balance,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--            <span class="db-note"-->
+<!--                  th:text="${daybook.balance.signum() > 0} ? 'Billed but not yet collected' : 'Fully collected'">Note</span>-->
+<!--        </div>-->
+
+<!--        <div class="db-figure db-side">-->
+<!--            <span class="db-label">Personal cut</span>-->
+<!--            <strong class="db-amount db-small"-->
+<!--                    th:text="${#numbers.formatDecimal(daybook.cut,1,'COMMA',2,'POINT')}">0.00</strong>-->
+<!--            <span class="db-note">Cut &times; pieces</span>-->
+<!--        </div>-->
+
+<!--    </section>-->
+
+
+<!--    &lt;!&ndash; ===== Pieces: fulfilment ===== &ndash;&gt;-->
+<!--    <section class="db-card" aria-label="Piece fulfilment">-->
+
+<!--        <div class="db-card-head">-->
+<!--            <h3>Pieces</h3>-->
+<!--            <span class="db-muted" th:text="${daybook.fulfilmentPercent + '% delivered'}">0% delivered</span>-->
+<!--        </div>-->
+
+<!--        <div class="db-progress" role="img"-->
+<!--             th:attr="aria-label=${daybook.receivedPieces + ' of ' + daybook.orderedPieces + ' pieces received'}">-->
+<!--            <span class="db-progress-bar" th:style="'width:' + ${daybook.fulfilmentPercent} + '%'"></span>-->
+<!--        </div>-->
+
+<!--        <dl class="db-pieces">-->
+<!--            <div>-->
+<!--                <dt>Ordered</dt>-->
+<!--                <dd th:text="${daybook.orderedPieces}">0</dd>-->
+<!--            </div>-->
+<!--            <div>-->
+<!--                <dt>Received</dt>-->
+<!--                <dd class="db-in" th:text="${daybook.receivedPieces}">0</dd>-->
+<!--            </div>-->
+<!--            <div>-->
+<!--                <dt>Pending</dt>-->
+<!--                <dd th:classappend="${daybook.pendingPieces > 0} ? 'db-due' : 'db-clear'"-->
+<!--                    th:text="${daybook.pendingPieces}">0</dd>-->
+<!--            </div>-->
+<!--        </dl>-->
+
+<!--    </section>-->
+
+
+<!--    &lt;!&ndash; ===== Items ===== &ndash;&gt;-->
+<!--    <section class="db-card" aria-label="Items">-->
+
+<!--        <div class="db-card-head">-->
+<!--            <h3>Items</h3>-->
+<!--            <span class="db-muted">Pieces ordered, received and pending, per inventory item</span>-->
+<!--        </div>-->
+
+<!--        <div class="db-table-wrap">-->
+<!--            <table class="db-table">-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th scope="col">Item</th>-->
+<!--                    <th scope="col" class="num">Ordered</th>-->
+<!--                    <th scope="col" class="num">Received</th>-->
+<!--                    <th scope="col" class="num">Pending</th>-->
+<!--                    <th scope="col" class="num">In stock</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody>-->
+<!--                <tr th:if="${#lists.isEmpty(daybook.products)}">-->
+<!--                    <td colspan="5" class="db-empty">-->
+<!--                        <strong>No items ordered on this day</strong>-->
+<!--                    </td>-->
+<!--                </tr>-->
+<!--                <tr th:each="p : ${daybook.products}" th:classappend="${p.ordered == 0} ? 'db-idle'">-->
+<!--                    <td class="db-name" th:text="${p.name}">1 Gram</td>-->
+<!--                    <td class="num" th:text="${p.ordered}">0</td>-->
+<!--                    <td class="num" th:text="${p.received}">0</td>-->
+<!--                    <td class="num">-->
+<!--                        <span th:classappend="${p.pending > 0} ? 'db-pill db-pill-due' : 'db-pill'"-->
+<!--                              th:text="${p.pending}">0</span>-->
+<!--                    </td>-->
+<!--                    <td class="num db-muted" th:text="${p.stock}">0</td>-->
+<!--                </tr>-->
+<!--                </tbody>-->
+<!--                <tfoot th:unless="${#lists.isEmpty(daybook.products)}">-->
+<!--                <tr>-->
+<!--                    <th scope="row">Total</th>-->
+<!--                    <td class="num" th:text="${daybook.orderedPieces}">0</td>-->
+<!--                    <td class="num" th:text="${daybook.receivedPieces}">0</td>-->
+<!--                    <td class="num" th:text="${daybook.pendingPieces}">0</td>-->
+<!--                    <td></td>-->
+<!--                </tr>-->
+<!--                </tfoot>-->
+<!--            </table>-->
+<!--        </div>-->
+
+<!--    </section>-->
+
+
+<!--    &lt;!&ndash; ===== Shops ===== &ndash;&gt;-->
+<!--    <section class="db-card" aria-label="Shops">-->
+
+<!--        <div class="db-card-head">-->
+<!--            <h3>Shops</h3>-->
+<!--            <span class="db-muted">Only shops with entries on this day</span>-->
+<!--        </div>-->
+
+<!--        <div class="db-table-wrap">-->
+<!--            <table class="db-table">-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th scope="col">Shop</th>-->
+<!--                    <th scope="col" class="num">Billed</th>-->
+<!--                    <th scope="col" class="num">Received</th>-->
+<!--                    <th scope="col" class="num">Balance</th>-->
+<!--                    <th scope="col" class="num">Ordered</th>-->
+<!--                    <th scope="col" class="num">Received</th>-->
+<!--                    <th scope="col" class="num">Pending</th>-->
+<!--                    <th scope="col" class="db-action-col"><span class="db-sr">Open</span></th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody>-->
+<!--                <tr th:if="${#lists.isEmpty(daybook.shops)}">-->
+<!--                    <td colspan="8" class="db-empty">-->
+<!--                        <strong>No entries on this day</strong>-->
+<!--                        <span>Add a sale or a payment from a shop's ledger and it will show up here.</span>-->
+<!--                        <a class="btn small" th:href="@{/ledger}">Go to shops</a>-->
+<!--                    </td>-->
+<!--                </tr>-->
+<!--                <tr th:each="s : ${daybook.shops}">-->
+<!--                    <td class="db-name" th:text="${s.name}">Shop</td>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(s.billed,1,'COMMA',2,'POINT')}">0.00</td>-->
+<!--                    <td class="num db-in" th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}">0.00</td>-->
+<!--                    <td class="num"-->
+<!--                        th:classappend="${s.balance.signum() > 0} ? 'db-due' : 'db-clear'"-->
+<!--                        th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</td>-->
+<!--                    <td class="num" th:text="${s.ordered}">0</td>-->
+<!--                    <td class="num" th:text="${s.receivedPieces}">0</td>-->
+<!--                    <td class="num">-->
+<!--                        <span th:classappend="${s.pending > 0} ? 'db-pill db-pill-due' : 'db-pill'"-->
+<!--                              th:text="${s.pending}">0</span>-->
+<!--                    </td>-->
+<!--                    <td class="db-action-col">-->
+<!--                        <a class="db-open" th:href="@{/ledger/shop/{id}(id=${s.id}, from=${daybook.date}, to=${daybook.date})}">-->
+<!--                            Open ledger-->
+<!--                        </a>-->
+<!--                    </td>-->
+<!--                </tr>-->
+<!--                </tbody>-->
+<!--                <tfoot th:unless="${#lists.isEmpty(daybook.shops)}">-->
+<!--                <tr>-->
+<!--                    <th scope="row">Total</th>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(daybook.billed,1,'COMMA',2,'POINT')}">0.00</td>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(daybook.received,1,'COMMA',2,'POINT')}">0.00</td>-->
+<!--                    <td class="num" th:text="${#numbers.formatDecimal(daybook.balance,1,'COMMA',2,'POINT')}">0.00</td>-->
+<!--                    <td class="num" th:text="${daybook.orderedPieces}">0</td>-->
+<!--                    <td class="num" th:text="${daybook.receivedPieces}">0</td>-->
+<!--                    <td class="num" th:text="${daybook.pendingPieces}">0</td>-->
+<!--                    <td></td>-->
+<!--                </tr>-->
+<!--                </tfoot>-->
+<!--            </table>-->
+<!--        </div>-->
+
+<!--    </section>-->
+
+<!--</main>-->
+
+<!--</body>-->
+<!--</html>-->

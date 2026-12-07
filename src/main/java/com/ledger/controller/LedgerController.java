@@ -47,7 +47,6 @@ public class LedgerController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "15") int size,
             Model model) {
-
         String term = q == null ? "" : q.trim().toLowerCase();
 
         // Validate pagination parameters
@@ -93,7 +92,26 @@ public class LedgerController {
         Map<Long, BigDecimal> received = new HashMap<>();
         Map<Long, BigDecimal> balance = new HashMap<>();
         Map<Long, BigDecimal> cut = new HashMap<>();
-        Map<Long, BigDecimal> openingPendingAmount = new HashMap<>();
+        Map<Long, Integer> orderedPieces = new HashMap<>();
+        Map<Long, Integer> receivedPieces = new HashMap<>();
+        Map<Long, Integer> pendingPieces = new HashMap<>();
+
+        for (Shop s : shops) {
+            orderedPieces.put(s.getId(), 0);
+            receivedPieces.put(s.getId(), 0);
+        }
+
+        for (Object[] r : entryRepository.pieceTotalsPerShop()) {
+            Long shopId = (Long) r[0];
+            if (orderedPieces.containsKey(shopId)) {
+                orderedPieces.put(shopId, ((Number) r[1]).intValue());
+                receivedPieces.put(shopId, ((Number) r[2]).intValue());
+            }
+        }
+
+        for (Shop s : shops) {
+            pendingPieces.put(s.getId(), orderedPieces.get(s.getId()) - receivedPieces.get(s.getId()));
+        }
 
         for (Shop s : shops) {
             billed.put(s.getId(), BigDecimal.ZERO);
@@ -141,63 +159,14 @@ public class LedgerController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalItems", totalItems);
         model.addAttribute("pageSize", size);
+        model.addAttribute("orderedPieces", orderedPieces);
+        model.addAttribute("receivedPieces", receivedPieces);
+        model.addAttribute("pendingPieces", pendingPieces);
 
         return "ledger/ledgerShops";
     }
 
     // ---------- 2. one shop's ledger ----------
-
-//    @GetMapping("/shop/{shopId}")
-//    public String view(@PathVariable Long shopId,
-//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-//                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-//                       Model model, RedirectAttributes redirect) {
-//
-//        Shop shop = shopRepository.findById(shopId).orElse(null);
-//        if (shop == null) {
-//            redirect.addFlashAttribute("fail", "Shop not found");
-//            return "redirect:/ledger";
-//        }
-//        if (from != null && to != null && from.isAfter(to)) {
-//            model.addAttribute("fail", "'From' date must not be after 'To' date");
-//            to = null;
-//        }
-//
-//        // Opening = shop's opening pending + (billed - received) of all entries BEFORE the From date
-//        BigDecimal opening = nz(shop.getOpeningPending())
-//                .add(from == null ? BigDecimal.ZERO : nz(entryRepository.openingBalance(shopId, from)));
-//
-//        List<LedgerEntry> list = entryRepository.findLedger(shopId,
-//                from == null ? LocalDate.of(1900, 1, 1) : from,
-//                to == null ? LocalDate.of(9999, 12, 31) : to);
-//
-//        List<BigDecimal> running = new ArrayList<>();
-//        BigDecimal billed = BigDecimal.ZERO, received = BigDecimal.ZERO,
-//                bal = opening, cutTotal = BigDecimal.ZERO;
-//        for (LedgerEntry e : list) {
-//            billed = billed.add(e.getSubtotal());
-//            received = received.add(e.getPaymentReceived());
-//            cutTotal = cutTotal.add(e.getCutTotal());          // cut x pieces
-//            bal = bal.add(e.getSubtotal()).subtract(e.getPaymentReceived());
-//            running.add(bal);
-//        }
-//
-//        model.addAttribute("shop", shop);
-//        model.addAttribute("entries", list);
-//        model.addAttribute("running", running);
-//        model.addAttribute("opening", opening);
-//        model.addAttribute("billed", billed);
-//        model.addAttribute("received", received);
-//        model.addAttribute("balance", bal);                    // = opening + billed - received
-//        model.addAttribute("cutTotal", cutTotal);
-//        model.addAttribute("from", from);
-//        model.addAttribute("to", to);
-//        return "ledger/ledgerView";
-//    }
-
-
-
-
 
 
     @GetMapping("/shop/{shopId}")
@@ -233,7 +202,15 @@ public class LedgerController {
         BigDecimal billed = nz((BigDecimal) tot[0]);
         BigDecimal received = nz((BigDecimal) tot[1]);
         BigDecimal cutTotal = nz((BigDecimal) tot[2]);
+        int orderedPieces = ((Number) tot[3]).intValue();
+        int receivedPieces = ((Number) tot[4]).intValue();
+        int pendingPieces = orderedPieces - receivedPieces;
         BigDecimal balance = opening.add(billed).subtract(received);
+//        Object[] tot = entryRepository.periodTotals(shopId, f, t).get(0);
+//        BigDecimal billed = nz((BigDecimal) tot[0]);
+//        BigDecimal received = nz((BigDecimal) tot[1]);
+//        BigDecimal cutTotal = nz((BigDecimal) tot[2]);
+//        BigDecimal balance = opening.add(billed).subtract(received);
 
         // NEWEST FIRST: descending by entryDate, then id
         Sort newestFirst = Sort.by("entryDate").descending().and(Sort.by("id").descending());
@@ -280,6 +257,11 @@ public class LedgerController {
         model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("totalItems", result.getTotalElements());
         model.addAttribute("pageSize", size);
+        model.addAttribute("orderedPieces", orderedPieces);
+        model.addAttribute("receivedPieces", receivedPieces);
+        model.addAttribute("pendingPieces", pendingPieces);
+        model.addAttribute("pendingValue",
+                nz(entryRepository.pendingValueForPeriod(shopId, f, t)));
         return "ledger/ledgerView";
     }
 
@@ -291,6 +273,7 @@ public class LedgerController {
             redirect.addFlashAttribute("fail", "Shop not found");
             return "redirect:/ledger";
         }
+
         LedgerEntry entry = new LedgerEntry();
         entry.setEntryDate(LocalDate.now());
         model.addAttribute("entry", entry);
@@ -378,6 +361,15 @@ public class LedgerController {
         }
         model.addAttribute("summary", summary);
         return "summary/summaryView";
+    }
+
+
+    @GetMapping("/daybook")
+    public String daybook(@RequestParam(required = false)
+                          @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                          Model model) {
+        model.addAttribute("daybook", ledgerService.getDaybook(date));
+        return "ledger/daybook";
     }
 
 

@@ -97,8 +97,36 @@
         <div class="shop-stat-card">
             <div class="shop-stat-icon cut-icon">PC</div>
             <div class="shop-stat-info">
-                <span>Total Personal Cut</span>
+                <span>Total Extra</span>
                 <strong th:text="${#numbers.formatDecimal(cutTotal,1,'COMMA',2,'POINT')}">0.00</strong>
+            </div>
+        </div>
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon opening-icon">OP</div>
+            <div class="shop-stat-info">
+                <span>Pieces Ordered</span>
+                <strong th:text="${orderedPieces}">0</strong>
+            </div>
+        </div>
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon received-icon">RP</div>
+            <div class="shop-stat-info">
+                <span>Pieces Received</span>
+                <strong th:text="${receivedPieces}">0</strong>
+            </div>
+        </div>
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon balance-icon">PP</div>
+            <div class="shop-stat-info">
+                <span>Pending Pieces</span>
+                <strong th:classappend="${pendingPieces > 0} ? ' due' : ' clear'" th:text="${pendingPieces}">0</strong>
+            </div>
+        </div>
+        <div class="shop-stat-card">
+            <div class="shop-stat-icon cut-icon">PV</div>
+            <div class="shop-stat-info">
+                <span>Pending Value</span>
+                <strong th:text="${#numbers.formatDecimal(pendingValue,1,'COMMA',2,'POINT')}">0.00</strong>
             </div>
         </div>
 
@@ -176,6 +204,8 @@
                     <th scope="col">DESCRIPTION</th>
                     <th scope="col">ITEM</th>
                     <th scope="col" class="num">PCS</th>
+                    <th scope="col" class="num">RCVD PCS</th>
+                    <th scope="col" class="num">PENDING PCS</th>
                     <th scope="col" class="num">RATE</th>
                     <th scope="col" class="num">CUT</th>
                     <th scope="col" class="num">SUBTOTAL</th>
@@ -190,23 +220,6 @@
 
                 <!-- Brought forward (opening on page 1, carried balance on later pages) -->
                 <tr th:if="${pageStart.signum() != 0}" class="opening-row">
-
-<!--                    <td colspan="8">-->
-<!--                        <span class="ledger-description"-->
-<!--                              th:text="${currentPage > 0}-->
-<!--                                       ? 'Balance brought forward from previous page'-->
-<!--                                       : (${from == null}-->
-<!--                                          ? 'Opening pending amount (brought forward)'-->
-<!--                                          : 'Balance brought forward')">-->
-<!--                        </span>-->
-<!--                    </td>-->
-
-<!--                    <td class="num">-->
-<!--                        <span class="ledger-balance"-->
-<!--                              th:classappend="${pageStart.signum() > 0} ? ' balance-due' : ' balance-clear'"-->
-<!--                              th:text="${#numbers.formatDecimal(pageStart,1,'COMMA',2,'POINT')}">-->
-<!--                        </span>-->
-<!--                    </td>-->
 
                     <td></td>
 
@@ -247,6 +260,11 @@
                     </td>
 
                     <td class="num pieces-cell" th:text="${e.pieceQuantity}"></td>
+
+                    <td class="num pieces-cell" th:text="${e.piecesReceived}"></td>
+                    <td class="num pieces-cell"
+                        th:classappend="${e.pendingPieces > 0} ? ' due' : ' clear'"
+                        th:text="${e.pendingPieces}"></td>
 
                     <td class="num financial-cell"
                         th:text="${e.pieceQuantity > 0

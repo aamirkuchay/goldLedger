@@ -15,6 +15,9 @@ public class LedgerSummaryDto {
     private long entryCount;
     private LocalDate from;
     private LocalDate to;
+    private long orderedPieces;
+    private long receivedPieces;
+    private long pendingPieces;
     private List<ShopRow> shops = new ArrayList<>();
 
     /** opening + billed - received */
@@ -38,18 +41,29 @@ public class LedgerSummaryDto {
     public void setTo(LocalDate to) { this.to = to; }
     public List<ShopRow> getShops() { return shops; }
     public void setShops(List<ShopRow> shops) { this.shops = shops; }
+    // getters/setters
+    public long getOrderedPieces() { return orderedPieces; }
+    public void setOrderedPieces(long orderedPieces) { this.orderedPieces = orderedPieces; }
+    public long getReceivedPieces() { return receivedPieces; }
+    public void setReceivedPieces(long receivedPieces) { this.receivedPieces = receivedPieces; }
+    public long getPendingPieces() { return pendingPieces; }
+    public void setPendingPieces(long pendingPieces) { this.pendingPieces = pendingPieces; }
 
     /** One shop inside the selected dates. */
     public static class ShopRow {
         private final String name;
         private final BigDecimal opening, billed, received, cut;
+        private final long orderedPieces, receivedPieces;
 
-        public ShopRow(String name, BigDecimal opening, BigDecimal billed, BigDecimal received, BigDecimal cut) {
+        public ShopRow(String name, BigDecimal opening, BigDecimal billed, BigDecimal received,
+                       BigDecimal cut, long orderedPieces, long receivedPieces) {
             this.name = name;
             this.opening = opening;
             this.billed = billed;
             this.received = received;
             this.cut = cut;
+            this.orderedPieces = orderedPieces;
+            this.receivedPieces = receivedPieces;
         }
         public String getName() { return name; }
         public BigDecimal getOpening() { return opening; }
@@ -57,5 +71,8 @@ public class LedgerSummaryDto {
         public BigDecimal getReceived() { return received; }
         public BigDecimal getCut() { return cut; }
         public BigDecimal getBalance() { return opening.add(billed).subtract(received); }
+        public long getOrderedPieces() { return orderedPieces; }
+        public long getReceivedPieces() { return receivedPieces; }
+        public long getPendingPieces() { return orderedPieces - receivedPieces; }
     }
 }

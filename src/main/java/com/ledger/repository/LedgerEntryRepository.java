@@ -43,6 +43,8 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
     List<Object[]> totalCutPerShop();
 
 
+
+
     /** One page of a shop's ledger inside the date range */
     @Query(value = "select e from LedgerEntry e left join fetch e.product " +
             "where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate",
@@ -53,13 +55,13 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
                                      @Param("toDate") LocalDate toDate,
                                      Pageable pageable);
 
-    /** [billed, received, cut] for the whole period (not just one page) */
-    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
-            "coalesce(sum(e.personalCut * e.pieceQuantity), 0) " +
-            "from LedgerEntry e where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate")
-    List<Object[]> periodTotals(@Param("shopId") Long shopId,
-                                @Param("fromDate") LocalDate fromDate,
-                                @Param("toDate") LocalDate toDate);
+//    /** [billed, received, cut] for the whole period (not just one page) */
+//    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+//            "coalesce(sum(e.personalCut * e.pieceQuantity), 0) " +
+//            "from LedgerEntry e where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate")
+//    List<Object[]> periodTotals(@Param("shopId") Long shopId,
+//                                @Param("fromDate") LocalDate fromDate,
+//                                @Param("toDate") LocalDate toDate);
 
     /** billed - received of the first :limit entries of the period (those before the current page) */
     @Query(value = "select coalesce(sum(t.subtotal - t.payment_received), 0) from (" +
@@ -86,17 +88,17 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 
 
 
-    /** [totalBilled, totalReceived, totalCut, entryCount] inside the date range, all shops */
-    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
-            "coalesce(sum(e.personalCut * e.pieceQuantity), 0), count(e) " +
-            "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
-    List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+//    /** [totalBilled, totalReceived, totalCut, entryCount] inside the date range, all shops */
+//    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+//            "coalesce(sum(e.personalCut * e.pieceQuantity), 0), count(e) " +
+//            "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
+//    List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
-    /** [shopId, billed, received, cut] per shop inside the date range */
-    @Query("select e.shop.id, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut * e.pieceQuantity) " +
-            "from LedgerEntry e where e.entryDate between :fromDate and :toDate " +
-            "group by e.shop.id")
-    List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+//    /** [shopId, billed, received, cut] per shop inside the date range */
+//    @Query("select e.shop.id, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut * e.pieceQuantity) " +
+//            "from LedgerEntry e where e.entryDate between :fromDate and :toDate " +
+//            "group by e.shop.id")
+//    List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
     /** [shopId, billed - received] of everything BEFORE the date, per shop */
     @Query("select e.shop.id, sum(e.subtotal - e.paymentReceived) from LedgerEntry e " +
@@ -192,4 +194,57 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 
     @Query("select s.openingPending from Shop s where s.id = :id")
     BigDecimal findOpeningPendingByShopId(@Param("id") Long id);
+
+
+
+
+
+    //---------------------------------------------------------------------
+
+    /** [shopId, totalOrderedPieces, totalReceivedPieces] */
+    @Query("select e.shop.id, sum(e.pieceQuantity), sum(e.piecesReceived) from LedgerEntry e group by e.shop.id")
+    List<Object[]> pieceTotalsPerShop();
+
+
+    /** [billed, received, cut, orderedPieces, receivedPieces] for the whole period */
+    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+            "coalesce(sum(e.personalCut), 0), " +
+            "coalesce(sum(e.pieceQuantity), 0), coalesce(sum(e.piecesReceived), 0) " +
+            "from LedgerEntry e where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate")
+    List<Object[]> periodTotals(@Param("shopId") Long shopId,
+                                @Param("fromDate") LocalDate fromDate,
+                                @Param("toDate") LocalDate toDate);
+
+
+    /** [billed, received, cut, entryCount, orderedPieces, receivedPieces] */
+    @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
+            "coalesce(sum(e.personalCut * e.pieceQuantity), 0), count(e), " +
+            "coalesce(sum(e.pieceQuantity), 0), coalesce(sum(e.piecesReceived), 0) " +
+            "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
+    List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+
+    /** [shopId, billed, received, cut, orderedPieces, receivedPieces] */
+    @Query("select e.shop.id, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut * e.pieceQuantity), " +
+            "sum(e.pieceQuantity), sum(e.piecesReceived) " +
+            "from LedgerEntry e where e.entryDate between :fromDate and :toDate group by e.shop.id")
+    List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+    /** Value of pending pieces for the whole period of one shop */
+    @Query("select coalesce(sum(e.ratePerPiece * (e.pieceQuantity - e.piecesReceived)), 0) " +
+            "from LedgerEntry e where e.shop.id = :shopId and e.entryDate between :fromDate and :toDate")
+    BigDecimal pendingValueForPeriod(@Param("shopId") Long shopId,
+                                     @Param("fromDate") LocalDate fromDate,
+                                     @Param("toDate") LocalDate toDate);
+
+
+
+
+
+    /** [productId, orderedPieces, receivedPieces] inside the date range, per inventory item */
+    @Query("select e.product.id, sum(e.pieceQuantity), sum(e.piecesReceived) " +
+            "from LedgerEntry e where e.product.id is not null " +
+            "and e.entryDate between :fromDate and :toDate group by e.product.id")
+    List<Object[]> productPieceTotalsBetween(@Param("fromDate") LocalDate fromDate,
+                                             @Param("toDate") LocalDate toDate);
 }
