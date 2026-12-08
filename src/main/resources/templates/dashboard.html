@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -112,7 +113,7 @@
         </a>
 
         <!-- USERS TILE (admin) -->
-        <a th:if="${admin}" th:href="@{/user/view}" class="tile tile-user">
+        <a th:if="${admin}" th:href="@{/user/view}" class="tile tile-user" sec:authorize="hasRole('ADMIN')">
             <div class="tile-icon">
                 <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -131,19 +132,19 @@
         </a>
 
         <!-- USERS TILE (locked for non-admin) -->
-        <div th:unless="${admin}" class="tile tile-user locked">
-            <div class="tile-icon">
-                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
-                </svg>
-            </div>
-            <div class="tile-body">
-                <h2>Users</h2>
-                <p>Only administrators can view the user list.</p>
-            </div>
-            <div class="tile-foot"><span class="tile-count">Admin only</span></div>
-        </div>
+<!--        <div th:unless="${admin}" class="tile tile-user locked">-->
+<!--            <div class="tile-icon">-->
+<!--                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"-->
+<!--                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">-->
+<!--                    <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>-->
+<!--                </svg>-->
+<!--            </div>-->
+<!--            <div class="tile-body">-->
+<!--                <h2>Users</h2>-->
+<!--                <p>Only administrators can view the user list.</p>-->
+<!--            </div>-->
+<!--            <div class="tile-foot"><span class="tile-count">Admin only</span></div>-->
+<!--        </div>-->
 
     </div>
 </main>

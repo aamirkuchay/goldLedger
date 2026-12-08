@@ -1,5 +1,6 @@
 const NS = 'http://ledger.com/ws/users';
 
+
 function xmlEscape(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');

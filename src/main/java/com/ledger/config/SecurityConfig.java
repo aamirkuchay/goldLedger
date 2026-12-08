@@ -22,15 +22,19 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService,
                                            CustomUserDetailsService uds) throws Exception {
         http
-                // SOAP calls come from signup.js without a CSRF token; pages/forms keep CSRF on
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/ws/**"))
+                // SOAP + public REST JSON APIs: stateless, no CSRF token
+                // Browser pages/forms: CSRF stays on
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/ws","/ws/**", "/api/auth/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/signup", "/css/**", "/js/**", "/favicon.ico",
                                 "/error", "/ws", "/ws/**").permitAll()
+                        // Public REST auth endpoints — MUST be here
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/user/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/shop/delete/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
@@ -43,4 +47,25 @@ public class SecurityConfig {
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
+//    @Bean
+//    public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService,
+//                                           CustomUserDetailsService uds) throws Exception {
+//        http
+//                // SOAP calls come from signup.js without a CSRF token; pages/forms keep CSRF on
+//                .csrf(csrf -> csrf.ignoringRequestMatchers("/ws/**"))
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/login", "/signup", "/css/**", "/js/**", "/favicon.ico",
+//                                "/error", "/ws", "/ws/**").permitAll()
+//                        .requestMatchers("/user/**").hasRole("ADMIN")
+//                        .requestMatchers(HttpMethod.POST, "/shop/delete/**").hasRole("ADMIN")
+//                        .anyRequest().authenticated())
+//                .formLogin(form -> form
+//                        .loginPage("/login")
+//                        .defaultSuccessUrl("/dashboard", true)
+//                        .permitAll())
+//                .logout(l -> l.logoutSuccessUrl("/login?logout").permitAll())
+//                .addFilterBefore(new JwtAuthFilter(jwtService, uds),
+//                        UsernamePasswordAuthenticationFilter.class);
+//        return http.build();
+//    }
 }

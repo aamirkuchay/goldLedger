@@ -247,7 +247,6 @@ public class LedgerController {
         model.addAttribute("cutTotal", cutTotal);
         model.addAttribute("from", from);
         model.addAttribute("to", to);
-
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("totalItems", result.getTotalElements());
