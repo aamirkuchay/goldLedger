@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 
 <!--
@@ -27,8 +28,8 @@
             <strong th:classappend="${s.balance.signum() > 0} ? 'rp-due' : 'rp-ok'"
                     th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</strong>
         </div>
-        <div class="rp-detail-total">
-            <em>Personal cut</em>
+        <div class="rp-detail-total" sec:authorize="hasRole('ADMIN')">
+            <em>Extra</em>
             <strong th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">0.00</strong>
         </div>
     </div>
@@ -49,7 +50,7 @@
                 <th scope="col">Item</th>
                 <th scope="col" class="rp-num">Pcs</th>
                 <th scope="col" class="rp-num">Rate</th>
-                <th scope="col" class="rp-num">Cut</th>
+                <th sec:authorize="hasRole('ADMIN')" scope="col" class="rp-num">Extra</th>
                 <th scope="col" class="rp-num">Subtotal</th>
                 <th scope="col" class="rp-num">Received</th>
                 <th scope="col" class="rp-num">Balance due</th>
@@ -65,7 +66,7 @@
                 <td data-label="Pcs" class="rp-num" th:text="${e.pieces}">0</td>
                 <td data-label="Rate" class="rp-num"
                     th:text="${e.pieces > 0 ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT') : '-'}">-</td>
-                <td data-label="Cut" class="rp-num"
+                <td data-label="Cut" class="rp-num" sec:authorize="hasRole('ADMIN')"
                     th:text="${e.pieces > 0 ? #numbers.formatDecimal(e.personalCutTotal,1,'COMMA',2,'POINT') : '-'}">-</td>
                 <td data-label="Subtotal" class="rp-num rp-strong"
                     th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}">0.00</td>

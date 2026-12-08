@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -154,7 +155,7 @@
         </div>
 
         <!-- Personal Cut -->
-        <div class="summary-stat-card cut-card">
+        <div sec:authorize="hasRole('ADMIN')" class="summary-stat-card cut-card">
             <div class="summary-stat-top">
                 <span class="summary-stat-label">Extra</span>
                 <div class="summary-stat-icon cut-icon">
@@ -214,7 +215,7 @@
                     <th class="num">Opening</th>
                     <th class="num">Billed Amount</th>
                     <th class="num">Received</th>
-                    <th class="num">Extra</th>
+                    <th sec:authorize="hasRole('ADMIN')" class="num">Extra</th>
                     <th class="num">Balance Due</th>
                 </tr>
                 </thead>
@@ -243,7 +244,7 @@
                     <td class="num"
                         th:text="${#numbers.formatDecimal(s.received,1,'COMMA',2,'POINT')}"></td>
 
-                    <td class="num cut-amount"
+                    <td sec:authorize="hasRole('ADMIN')" class="num cut-amount"
                         th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}"></td>
 
                     <td class="num balance-amount"

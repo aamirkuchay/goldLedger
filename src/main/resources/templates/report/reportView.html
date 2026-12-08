@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -139,13 +140,13 @@
                 <span class="rp-stat-caption">Opening + billed − received</span>
             </article>
 
-            <article class="rp-stat">
+            <article class="rp-stat" sec:authorize="hasRole('ADMIN')">
                 <div class="rp-stat-top">
-                    <span class="rp-stat-label">Personal cut</span>
+                    <span class="rp-stat-label">Extra</span>
                     <span class="rp-stat-icon" aria-hidden="true">%</span>
                 </div>
                 <strong th:text="${#numbers.formatDecimal(report.totals.personalCut,1,'COMMA',2,'POINT')}">0.00</strong>
-                <span class="rp-stat-caption">Total personal cut</span>
+                <span class="rp-stat-caption">Total Extra</span>
             </article>
 
             <article class="rp-stat rp-stat-count">
@@ -218,8 +219,8 @@
                             <strong th:classappend="${s.balance.signum() > 0} ? 'rp-due' : 'rp-ok'"
                                     th:text="${#numbers.formatDecimal(s.balance,1,'COMMA',2,'POINT')}">0.00</strong>
                         </span>
-                        <span class="rp-acc-metric">
-                            <em>Cut</em>
+                        <span class="rp-acc-metric" sec:authorize="hasRole('ADMIN')">
+                            <em>Extra</em>
                             <strong th:text="${#numbers.formatDecimal(s.cut,1,'COMMA',2,'POINT')}">0.00</strong>
                         </span>
                         <span class="rp-acc-metric rp-acc-entry-count">

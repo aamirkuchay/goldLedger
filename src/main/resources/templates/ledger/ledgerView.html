@@ -8,6 +8,10 @@
 
     <title>Shop Ledger - Azhar Ledger</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/ledger-view.css}">
 </head>
@@ -19,156 +23,130 @@
 <main class="container shop-ledger-page">
 
     <!-- Notifications -->
-    <div class="msg ok" th:if="${success}" th:text="${success}"></div>
-    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+    <div class="msg ok" th:if="${success}" th:text="${success}" role="status"></div>
+    <div class="msg error" th:if="${fail}" th:text="${fail}" role="alert"></div>
 
-    <!-- Page Header -->
-    <section class="shop-ledger-header">
-
-        <div class="shop-heading-content">
-
-            <span class="page-eyebrow">LEDGER MANAGEMENT</span>
-
-            <h2 th:text="${shop.name}">Shop Name</h2>
-
-            <p class="shop-contact-info">
+    <!-- Page header -->
+    <section class="sl-header">
+        <div class="sl-title">
+            <a th:href="@{/ledger}" class="sl-back">&larr; All shops</a>
+            <h1 th:text="${shop.name}">Shop Name</h1>
+            <p class="sl-contact">
                 <span th:text="${shop.address}">Shop Address</span>
-
-                <span th:if="${shop.phone != null and !#strings.isEmpty(shop.phone)}">
-                    <span class="contact-separator">•</span>
+                <span th:if="${shop.phone != null and !#strings.isEmpty(shop.phone)}" class="sl-phone">
+                    <span class="sl-dot" aria-hidden="true"></span>
                     <span th:text="${shop.phone}"></span>
                 </span>
             </p>
-
         </div>
 
-        <div class="shop-header-actions">
-
-            <a th:href="@{/ledger}" class="btn gray shop-action-btn">
-                &larr; All Shops
-            </a>
-
-            <a th:href="@{/ledger/add(shopId=${shop.id})}"
-               class="btn shop-action-btn primary-action">
-                <span>+</span> New Entry
-            </a>
-
-        </div>
-
+        <a th:href="@{/ledger/add(shopId=${shop.id})}" class="sl-btn sl-btn-primary">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            New entry
+        </a>
     </section>
 
 
-    <!-- Financial Summary (whole selected period, same on every page) -->
-    <section class="shop-ledger-stats">
+    <!-- Summary (whole selected period, same on every page) -->
+    <section class="sl-summary" aria-label="Account summary">
 
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon opening-icon">OB</div>
-            <div class="shop-stat-info">
-                <span>Opening Balance</span>
-                <strong th:text="${#numbers.formatDecimal(opening,1,'COMMA',2,'POINT')}">0.00</strong>
-            </div>
-        </div>
-
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon billed-icon">TB</div>
-            <div class="shop-stat-info">
-                <span>Total Billed</span>
-                <strong th:text="${#numbers.formatDecimal(billed,1,'COMMA',2,'POINT')}">0.00</strong>
-            </div>
+        <!-- Hero: balance due -->
+        <div class="sl-hero" th:classappend="${balance.signum() > 0} ? ' is-due' : ' is-clear'">
+            <span class="sl-hero-label">Balance due</span>
+            <strong class="sl-hero-value"
+                    th:text="${#numbers.formatDecimal(balance,1,'COMMA',2,'POINT')}">0.00</strong>
+            <span class="sl-hero-status"
+                  th:text="${balance.signum() > 0} ? 'Payment pending from this shop' : 'Account is settled'">Status</span>
         </div>
 
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon received-icon">PR</div>
-            <div class="shop-stat-info">
-                <span>Payment Received</span>
-                <strong th:text="${#numbers.formatDecimal(received,1,'COMMA',2,'POINT')}">0.00</strong>
-            </div>
+        <!-- Money -->
+        <div class="sl-panel">
+            <h2 class="sl-panel-title">Account</h2>
+            <dl class="sl-metrics">
+                <div>
+                    <dt>Opening balance</dt>
+                    <dd th:text="${#numbers.formatDecimal(opening,1,'COMMA',2,'POINT')}">0.00</dd>
+                </div>
+                <div>
+                    <dt>Total billed</dt>
+                    <dd th:text="${#numbers.formatDecimal(billed,1,'COMMA',2,'POINT')}">0.00</dd>
+                </div>
+                <div>
+                    <dt>Payment received</dt>
+                    <dd class="pos" th:text="${#numbers.formatDecimal(received,1,'COMMA',2,'POINT')}">0.00</dd>
+                </div>
+                <div sec:authorize="hasRole('ADMIN')">
+                    <dt>Total extra</dt>
+                    <dd th:text="${#numbers.formatDecimal(cutTotal,1,'COMMA',2,'POINT')}">0.00</dd>
+                </div>
+            </dl>
         </div>
 
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon balance-icon">BD</div>
-            <div class="shop-stat-info">
-                <span>Balance Due</span>
-                <strong th:classappend="${balance.signum() > 0} ? ' due' : ' clear'"
-                        th:text="${#numbers.formatDecimal(balance,1,'COMMA',2,'POINT')}">0.00</strong>
-            </div>
-        </div>
-
-        <div class="shop-stat-card" sec:authorize="hasRole('ADMIN')">
-            <div class="shop-stat-icon cut-icon">PC</div>
-            <div class="shop-stat-info">
-                <span>Total Extra</span>
-                <strong th:text="${#numbers.formatDecimal(cutTotal,1,'COMMA',2,'POINT')}">0.00</strong>
-            </div>
-        </div>
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon opening-icon">OP</div>
-            <div class="shop-stat-info">
-                <span>Pieces Ordered</span>
-                <strong th:text="${orderedPieces}">0</strong>
-            </div>
-        </div>
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon received-icon">RP</div>
-            <div class="shop-stat-info">
-                <span>Pieces Received</span>
-                <strong th:text="${receivedPieces}">0</strong>
-            </div>
-        </div>
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon balance-icon">PP</div>
-            <div class="shop-stat-info">
-                <span>Pending Pieces</span>
-                <strong th:classappend="${pendingPieces > 0} ? ' due' : ' clear'" th:text="${pendingPieces}">0</strong>
-            </div>
-        </div>
-        <div class="shop-stat-card">
-            <div class="shop-stat-icon cut-icon">PV</div>
-            <div class="shop-stat-info">
-                <span>Pending Value</span>
-                <strong th:text="${#numbers.formatDecimal(pendingValue,1,'COMMA',2,'POINT')}">0.00</strong>
+        <!-- Pieces -->
+        <div class="sl-panel">
+            <h2 class="sl-panel-title">Pieces</h2>
+            <dl class="sl-metrics">
+                <div>
+                    <dt>Ordered</dt>
+                    <dd th:text="${orderedPieces}">0</dd>
+                </div>
+                <div>
+                    <dt>Received</dt>
+                    <dd class="pos" th:text="${receivedPieces}">0</dd>
+                </div>
+                <div>
+                    <dt>Pending</dt>
+                    <dd th:classappend="${pendingPieces > 0} ? ' neg' : ' pos'" th:text="${pendingPieces}">0</dd>
+                </div>
+                <div>
+                    <dt>Pending value</dt>
+                    <dd th:text="${#numbers.formatDecimal(pendingValue,1,'COMMA',2,'POINT')}">0.00</dd>
+                </div>
+            </dl>
+            <div class="sl-progress" role="progressbar" aria-label="Pieces received"
+                 aria-valuemin="0" aria-valuemax="100"
+                 th:attr="aria-valuenow=${orderedPieces > 0 ? receivedPieces * 100 / orderedPieces : 0}">
+                <span th:style="'width:' + (${orderedPieces > 0} ? (${receivedPieces * 100 / orderedPieces} > 100 ? 100 : ${receivedPieces * 100 / orderedPieces}) : 0) + '%'"></span>
             </div>
         </div>
 
     </section>
 
 
-    <!-- Date Filter -->
-    <section class="shop-filter-card">
+    <!-- Date filter -->
+    <section class="sl-filter-card" aria-labelledby="filter-title">
 
-        <div class="shop-filter-heading">
-            <span class="filter-label">DATE FILTER</span>
-        </div>
+        <form th:action="@{/ledger/shop/{id}(id=${shop.id})}" method="get" id="dateFilter">
 
-        <form th:action="@{/ledger/shop/{id}(id=${shop.id})}"
-              method="get"
-              class="shop-filter-form">
+            <div class="sl-filter-head">
+                <div>
+                    <h2 id="filter-title">Filter by date</h2>
+                    <p>Choose a period. The summary above updates to match.</p>
+                </div>
 
-            <div class="shop-filter-fields">
+                <div class="sl-chips" role="group" aria-label="Quick ranges">
+                    <button type="button" class="sl-chip" data-range="today">Today</button>
+                    <button type="button" class="sl-chip" data-range="month">This month</button>
+                    <button type="button" class="sl-chip" data-range="lastmonth">Last month</button>
+                    <button type="button" class="sl-chip" data-range="year">This year</button>
+                </div>
+            </div>
 
-                <div class="shop-filter-field">
-                    <label for="from">From Date</label>
+            <div class="sl-filter-row">
+                <div class="sl-field">
+                    <label for="from">From date</label>
                     <input id="from" type="date" name="from" th:value="${from}">
                 </div>
 
-                <div class="shop-filter-field">
-                    <label for="to">To Date</label>
+                <div class="sl-field">
+                    <label for="to">To date</label>
                     <input id="to" type="date" name="to" th:value="${to}">
                 </div>
 
-                <div class="shop-filter-actions">
-
-                    <button type="submit" class="shop-apply-filter">
-                        <span>⌕</span> Apply Filter
-                    </button>
-
-                    <a th:href="@{/ledger/shop/{id}(id=${shop.id})}"
-                       class="shop-reset-filter">
-                        Reset
-                    </a>
-
+                <div class="sl-filter-actions">
+                    <button type="submit" class="sl-btn sl-btn-primary">Apply filter</button>
+                    <a th:href="@{/ledger/shop/{id}(id=${shop.id})}" class="sl-btn sl-btn-ghost">Reset</a>
                 </div>
-
             </div>
 
         </form>
@@ -176,187 +154,203 @@
     </section>
 
 
-    <!-- Transaction History -->
-    <section class="shop-ledger-table-card">
+    <!-- Transactions -->
+    <section class="sl-card">
 
-        <div class="shop-table-heading">
-
-            <div>
-                <h3>Transaction History</h3>
-            </div>
-
-            <div class="table-record-label">
-                <span class="record-indicator"></span>
-                Ledger Entries
-            </div>
-
+        <div class="sl-toolbar">
+            <h2>Transaction history</h2>
+            <span class="sl-total" th:if="${totalItems > 0}" th:text="${totalItems} + ' entries'">0 entries</span>
         </div>
 
-
-        <div class="shop-ledger-table-wrap">
-
-            <table class="shop-ledger-table"
-                   aria-label="Shop transaction history">
+        <div class="sl-table-wrap">
+            <table class="sl-table" aria-label="Shop transaction history">
 
                 <thead>
                 <tr>
-                    <th scope="col">DATE</th>
-                    <th scope="col">DESCRIPTION</th>
-                    <th scope="col">ITEM</th>
-                    <th scope="col" class="num">PCS</th>
-                    <th scope="col" class="num">RCVD PCS</th>
-                    <th scope="col" class="num">PENDING PCS</th>
-                    <th scope="col" class="num">RATE</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Item</th>
+                    <th scope="col" class="num">Pcs</th>
+                    <th scope="col" class="num">Rcvd</th>
+                    <th scope="col" class="num">Pending</th>
+                    <th scope="col" class="num">Rate</th>
                     <th sec:authorize="hasRole('ADMIN')" scope="col" class="num">Extra</th>
-                    <th scope="col" class="num">SUBTOTAL</th>
-                    <th scope="col" class="num">RECEIVED</th>
-                    <th scope="col" class="num">BALANCE</th>
-                    <th scope="col" class="action-heading">ACTIONS</th>
+                    <th scope="col" class="num">Subtotal</th>
+                    <th scope="col" class="num">Received</th>
+                    <th scope="col" class="num">Balance</th>
+                    <th scope="col" class="act">Actions</th>
                 </tr>
                 </thead>
 
-
                 <tbody>
 
-                <!-- Brought forward (opening on page 1, carried balance on later pages) -->
-                <tr th:if="${pageStart.signum() != 0}" class="opening-row">
+                <!-- Balance brought forward (carried balance on later pages) -->
+<!--                <tr th:if="${pageStart.signum() != 0}" class="sl-forward">-->
+<!--                    <td sec:authorize="hasRole('ADMIN')" colspan="10">Balance brought forward</td>-->
+<!--                    <td sec:authorize="!hasRole('ADMIN')" colspan="9">Balance brought forward</td>-->
+<!--                    <td class="num">-->
+<!--                        <span class="sl-balance"-->
+<!--                              th:classappend="${pageStart.signum() > 0} ? ' due' : ' clear'"-->
+<!--                              th:text="${#numbers.formatDecimal(pageStart,1,'COMMA',2,'POINT')}"></span>-->
+<!--                    </td>-->
+<!--                    <td></td>-->
+<!--                </tr>-->
 
-                    <td></td>
-
-                </tr>
-
-
-                <!-- Empty State -->
+                <!-- Empty state -->
                 <tr th:if="${#lists.isEmpty(entries)}">
-
-                    <td colspan="10" class="shop-empty-state">
-
-                        <div class="empty-state-icon">📋</div>
-
+                    <td colspan="12" class="sl-empty">
                         <strong>No transactions found</strong>
-
-                        <span>There are no ledger entries for the selected period.</span>
-
+                        <span>Try a different date range, or add a new entry for this shop.</span>
                     </td>
-
                 </tr>
 
-
-                <!-- Transaction Records -->
+                <!-- Records -->
                 <tr th:each="e, iter : ${entries}">
 
-                    <td>
-                        <span class="ledger-date"
+                    <td class="nowrap">
+                        <span class="sl-date"
                               th:text="${#temporals.format(e.entryDate, 'dd MMM yyyy')}"></span>
                     </td>
 
-                    <td>
-                        <span class="ledger-description" th:text="${e.description}"></span>
-                    </td>
+                    <td class="sl-desc" th:text="${e.description}"></td>
 
                     <td>
-                        <span class="ledger-item"
+                        <span class="sl-item"
                               th:text="${e.product != null ? e.product.name : '-'}"></span>
                     </td>
 
-                    <td class="num pieces-cell" th:text="${e.pieceQuantity}"></td>
+                    <td class="num" th:text="${e.pieceQuantity}"></td>
+                    <td class="num" th:text="${e.piecesReceived}"></td>
+                    <td class="num">
+                        <span class="sl-pill"
+                              th:classappend="${e.pendingPieces > 0} ? ' warn' : ' ok'"
+                              th:text="${e.pendingPieces}"></span>
+                    </td>
 
-                    <td class="num pieces-cell" th:text="${e.piecesReceived}"></td>
-                    <td class="num pieces-cell"
-                        th:classappend="${e.pendingPieces > 0} ? ' due' : ' clear'"
-                        th:text="${e.pendingPieces}"></td>
-
-                    <td class="num financial-cell"
+                    <td class="num"
                         th:text="${e.pieceQuantity > 0
                         ? #numbers.formatDecimal(e.ratePerPiece,1,'COMMA',2,'POINT')
                         : '-'}"></td>
 
-                    <td  class="num cut-cell" sec:authorize="hasRole('ADMIN')"
+                    <td class="num muted" sec:authorize="hasRole('ADMIN')"
                         th:text="${e.pieceQuantity > 0
                         ? #numbers.formatDecimal(e.personalCut,1,'COMMA',2,'POINT')
                         : '-'}"></td>
 
-                    <td class="num subtotal-cell"
+                    <td class="num strong"
                         th:text="${#numbers.formatDecimal(e.subtotal,1,'COMMA',2,'POINT')}"></td>
 
-                    <td class="num received-cell"
+                    <td class="num received"
                         th:text="${#numbers.formatDecimal(e.paymentReceived,1,'COMMA',2,'POINT')}"></td>
 
                     <td class="num">
-                        <span class="ledger-balance"
-                              th:classappend="${running[iter.index].signum() > 0}
-                              ? ' balance-due'
-                              : ' balance-clear'"
+                        <span class="sl-balance"
+                              th:classappend="${running[iter.index].signum() > 0} ? ' due' : ' clear'"
                               th:text="${#numbers.formatDecimal(running[iter.index],1,'COMMA',2,'POINT')}"></span>
                     </td>
 
-                    <td class="shop-row-actions">
+                    <td class="act">
+                        <div class="sl-actions">
+                            <a class="sl-link" th:href="@{/ledger/edit/{id}(id=${e.id})}">Edit</a>
+                            <form th:action="@{/ledger/delete/{id}(id=${e.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this entry? Its pieces return to inventory.')">
+                                <button type="submit"
+                                        style="background-color: #dc3545;
+                   color: white;
+                   border: none;
+                   padding: 6px 14px;
+                   border-radius: 4px;
+                   cursor: pointer;
+                   font-size: 14px;">
+                                    Delete
+                                </button>
+                            </form>
 
-                        <a class="ledger-edit-btn"
-                           th:href="@{/ledger/edit/{id}(id=${e.id})}">
-                            <span>✎</span> Edit
-                        </a>
-
-                        <form th:action="@{/ledger/delete/{id}(id=${e.id})}"
-                              method="post"
-                              sec:authorize="hasRole('ADMIN')"
-                              onsubmit="return confirm('Delete this entry? Its pieces return to inventory.')">
-
-                            <button type="submit" class="ledger-delete-btn">
-                                <span>×</span> Delete
-                            </button>
-
-                        </form>
-
+<!--                            <form th:action="@{/ledger/delete/{id}(id=${e.id})}"-->
+<!--                                  method="post"-->
+<!--                                  onsubmit="return confirm('Delete this entry? Its pieces return to inventory.')">-->
+<!--                                <button type="submit" class="sl-link danger">Delete</button>-->
+<!--                            </form>-->
+                        </div>
                     </td>
 
                 </tr>
 
                 </tbody>
-
             </table>
-
         </div>
 
 
         <!-- Pagination -->
-        <div class="all-pagination" th:if="${totalPages > 1}">
+        <div class="sl-footer" th:if="${totalItems > 0}">
 
-            <a th:if="${currentPage > 0}"
-               th:href="@{/ledger/shop/{id}(id=${shop.id}, from=${from}, to=${to}, page=${currentPage - 1}, size=${pageSize})}"
-               class="all-page-link">&laquo; Previous</a>
+            <div class="sl-count">
+                Showing
+                <strong th:text="${currentPage * pageSize + 1}"></strong>–<strong th:text="${currentPage * pageSize + #lists.size(entries)}"></strong>
+                of <strong th:text="${totalItems}"></strong> entries
+            </div>
 
-            <span th:unless="${currentPage > 0}" class="all-page-link disabled">&laquo; Previous</span>
+            <nav class="sl-pager" th:if="${totalPages > 1}" aria-label="Pagination">
 
-            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/ledger/shop/{id}(id=${shop.id}, from=${from}, to=${to}, page=${currentPage - 1}, size=${pageSize})}"
+                   class="sl-page">&laquo; Previous</a>
+                <span th:unless="${currentPage > 0}" class="sl-page disabled">&laquo; Previous</span>
 
-                <a th:if="${i == currentPage}" th:text="${i + 1}"
-                   class="all-page-link active" aria-current="page"></a>
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a th:if="${i == currentPage}" th:text="${i + 1}"
+                       class="sl-page active" aria-current="page"></a>
+                    <a th:unless="${i == currentPage}" th:text="${i + 1}"
+                       th:href="@{/ledger/shop/{id}(id=${shop.id}, from=${from}, to=${to}, page=${i}, size=${pageSize})}"
+                       class="sl-page"></a>
+                </th:block>
 
-                <a th:unless="${i == currentPage}" th:text="${i + 1}"
-                   th:href="@{/ledger/shop/{id}(id=${shop.id}, from=${from}, to=${to}, page=${i}, size=${pageSize})}"
-                   class="all-page-link"></a>
+                <a th:if="${currentPage < totalPages - 1}"
+                   th:href="@{/ledger/shop/{id}(id=${shop.id}, from=${from}, to=${to}, page=${currentPage + 1}, size=${pageSize})}"
+                   class="sl-page">Next &raquo;</a>
+                <span th:unless="${currentPage < totalPages - 1}" class="sl-page disabled">Next &raquo;</span>
 
-            </th:block>
-
-            <a th:if="${currentPage < totalPages - 1}"
-               th:href="@{/ledger/shop/{id}(id=${shop.id}, from=${from}, to=${to}, page=${currentPage + 1}, size=${pageSize})}"
-               class="all-page-link">Next &raquo;</a>
-
-            <span th:unless="${currentPage < totalPages - 1}" class="all-page-link disabled">Next &raquo;</span>
-
-        </div>
-
-        <div class="all-pagination-info" th:if="${totalItems > 0}">
-            Showing
-            <strong th:text="${currentPage * pageSize + 1}"></strong> to
-            <strong th:text="${currentPage * pageSize + #lists.size(entries)}"></strong> of
-            <strong th:text="${totalItems}"></strong> entries
+            </nav>
         </div>
 
     </section>
 
 </main>
 
+<script>
+    (function () {
+        var form = document.getElementById('dateFilter');
+        if (!form) return;
+        var from = document.getElementById('from');
+        var to = document.getElementById('to');
+
+        function iso(d) {
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            return d.getFullYear() + '-' + m + '-' + day;
+        }
+
+        form.querySelectorAll('.sl-chip').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                var now = new Date(), a, b;
+                switch (chip.dataset.range) {
+                    case 'today':     a = b = now; break;
+                    case 'month':     a = new Date(now.getFullYear(), now.getMonth(), 1);
+                        b = new Date(now.getFullYear(), now.getMonth() + 1, 0); break;
+                    case 'lastmonth': a = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                        b = new Date(now.getFullYear(), now.getMonth(), 0); break;
+                    case 'year':      a = new Date(now.getFullYear(), 0, 1);
+                        b = new Date(now.getFullYear(), 11, 31); break;
+                }
+                from.value = iso(a);
+                to.value = iso(b);
+                form.submit();
+            });
+        });
+    })();
+</script>
+
 </body>
 </html>
+
