@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -9,7 +8,12 @@
 
     <title>All Shops Ledger - Azhar Ledger</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/ledger-shops.css}">
 </head>
 
 <body>
@@ -18,267 +22,178 @@
 
 <main class="container all-ledger-page">
 
-    <!-- Feedback messages -->
-    <div class="msg ok" th:if="${success}" th:text="${success}"></div>
-    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>
+    <!-- Feedback -->
+    <div class="msg ok" th:if="${success}" th:text="${success}" role="status"></div>
+    <div class="msg error" th:if="${fail}" th:text="${fail}" role="alert"></div>
 
-    <!-- Page Header -->
-    <section class="all-ledger-header">
+    <!-- Header -->
+    <section class="al-header">
         <div>
-            <h2>All Shops Ledger</h2>
+            <h1>All shops ledger</h1>
+            <p>Balances, billing and pending pieces for every shop. Open a ledger or add an entry in one click.</p>
         </div>
+
+        <a th:href="@{/shop/add}" class="al-btn al-btn-primary">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Add shop
+        </a>
     </section>
 
-    <!-- Search Section -->
-    <section class="all-ledger-filter">
+    <!-- Search -->
+    <section class="al-search-card">
+        <form th:action="@{/ledger}" method="get" class="al-search">
 
-        <div class="all-filter-heading">
-            <div>
-                <h3>Find a Shop Ledger</h3>
-                <p>Search using one or more words from the shop name.</p>
+            <div class="al-search-field">
+                <svg class="al-search-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M14 14l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <input id="q" type="search" name="q" th:value="${q}"
+                       placeholder="Search shops by name or keywords"
+                       autocomplete="off" aria-label="Search shops">
             </div>
 
-            <span class="all-filter-tag">SHOP LEDGER SEARCH</span>
-        </div>
+            <button type="submit" class="al-btn al-btn-dark">Search</button>
 
-        <form th:action="@{/ledger}" method="get" class="all-shop-search-form">
-
-            <div class="all-search-input-wrap">
-
-                <span class="all-search-icon" aria-hidden="true">⌕</span>
-
-                <input
-                        id="q"
-                        type="search"
-                        name="q"
-                        th:value="${q}"
-                        placeholder="Enter shop name or keywords..."
-                        autocomplete="off"
-                        aria-label="Search shops">
-
-            </div>
-
-            <button type="submit" class="all-search-button">
-                Search Shops Ledger
-            </button>
-
-            <a th:if="${q != null and !q.isEmpty()}"
-               th:href="@{/ledger}"
-               class="all-search-reset">
-                Reset
-            </a>
-
+            <a th:if="${q != null and !q.isEmpty()}" th:href="@{/ledger}" class="al-btn al-btn-ghost">Clear</a>
         </form>
-
-<!--        <div class="all-search-hint">-->
-<!--            <span>Tip:</span> You can enter multiple words in any order.-->
-<!--        </div>-->
-
     </section>
 
-    <!-- Shops Table -->
-    <section class="all-ledger-table-card">
+    <!-- Shops -->
+    <section class="al-card">
 
-        <div class="all-table-heading">
-
+        <div class="al-card-head">
             <div>
-                <h3>Shop Overview</h3>
-                <p>Financial summary of all matching shops.</p>
+                <h2>Shop overview</h2>
+                <p th:if="${q != null and !q.isEmpty()}" th:text="|Results for “${q}”|">Results</p>
+                <p th:unless="${q != null and !q.isEmpty()}">Financial summary of all shops.</p>
             </div>
-
-            <a th:href="@{/shop/add}" class="all-add-shop-btn">
-                <span>+</span> Add Shop
-            </a>
-
+            <span class="al-count" th:if="${totalItems > 0}" th:text="${totalItems} + (${totalItems} == 1 ? ' shop' : ' shops')">0 shops</span>
         </div>
 
-        <div class="table-wrap all-ledger-table-wrap">
-
-            <table class="ledger all-shops-table">
+        <div class="al-table-wrap">
+            <table class="al-table" aria-label="All shops ledger">
 
                 <thead>
+                <!-- Group row -->
+                <tr class="al-groups">
+                    <th rowspan="2" scope="col" class="al-sticky">Shop</th>
+                    <th sec:authorize="hasRole('ADMIN')" colspan="4" scope="colgroup" class="al-group">Amount</th>
+                    <th sec:authorize="!hasRole('ADMIN')" colspan="3" scope="colgroup" class="al-group">Amount</th>
+                    <th colspan="3" scope="colgroup" class="al-group">Pieces</th>
+                    <th rowspan="2" scope="col" class="num">Balance</th>
+                    <th rowspan="2" scope="col" class="act">Actions</th>
+                </tr>
                 <tr>
-                    <th scope="col">Shop</th>
-                    <th scope="col">Address</th>
-                    <th scope="col" class="num">Opening Pending Amount</th>
+                    <th scope="col" class="num">Opening</th>
                     <th scope="col" class="num">Billed</th>
                     <th scope="col" class="num">Received</th>
                     <th sec:authorize="hasRole('ADMIN')" scope="col" class="num">Extra</th>
-                    <th scope="col" class="num">Pcs Ordered</th>
-                    <th scope="col" class="num">Pcs Received</th>
-                    <th scope="col" class="num">Pcs Pending</th>
-                    <th scope="col" class="num">Balance</th>
-                    <th scope="col" class="actions-col">Actions</th>
+                    <th scope="col" class="num">Ordered</th>
+                    <th scope="col" class="num">Received</th>
+                    <th scope="col" class="num">Pending</th>
                 </tr>
                 </thead>
 
                 <tbody>
 
-                <!-- Empty State -->
-                <tr th:if="${#lists.isEmpty(shopList)}">
+                <!-- Empty state -->
+                <tr th:if="${#lists.isEmpty(shopList)}" class="al-empty-row">
+                    <td colspan="11" class="al-empty">
 
-                    <td colspan="7" class="all-empty-state">
-
-                        <div class="all-empty-content"
-                             th:if="${q != null and !q.isEmpty()}">
-
-                            <div class="all-empty-icon">⌕</div>
-
+                        <div th:if="${q != null and !q.isEmpty()}">
                             <strong>No shops match your search</strong>
-
                             <span th:text="|Nothing found for “${q}”.|"></span>
-
-                            <a class="btn small gray"
-                               th:href="@{/ledger}">
-                                Clear Search
-                            </a>
-
+                            <a class="al-btn al-btn-ghost" th:href="@{/ledger}">Clear search</a>
                         </div>
 
-                        <div class="all-empty-content"
-                             th:unless="${q != null and !q.isEmpty()}">
-
-                            <div class="all-empty-icon">⌂</div>
-
-                            <strong>No shops available</strong>
-
-                            <span>
-                                Add your first shop to start tracking sales and payments.
-                            </span>
-
-                            <a class="btn small" th:href="@{/shop/add}">
-                                Add Your First Shop
-                            </a>
-
+                        <div th:unless="${q != null and !q.isEmpty()}">
+                            <strong>No shops yet</strong>
+                            <span>Add your first shop to start tracking sales and payments.</span>
+                            <a class="al-btn al-btn-primary" th:href="@{/shop/add}">Add your first shop</a>
                         </div>
 
                     </td>
-
                 </tr>
 
-                <!-- Shop Rows -->
+                <!-- Shop rows -->
                 <tr th:each="s : ${shopList}">
 
-                    <td class="all-shop-name" th:text="${s.name}"></td>
-
-                    <td class="all-shop-address"
-                        th:text="${s.address != null and !#strings.isEmpty(s.address) ? s.address : '-'}">
+                    <td class="al-shop al-sticky" data-label="Shop">
+                        <a class="al-shop-name" th:href="@{/ledger/shop/{id}(id=${s.id})}" th:text="${s.name}"></a>
+                        <span class="al-shop-address"
+                              th:text="${s.address != null and !#strings.isEmpty(s.address) ? s.address : 'No address'}"></span>
                     </td>
 
-                    <td class="num shop-pending"
-                        style="color: #b71c1c;"
-                        th:text="${s.openingPending != null ? #numbers.formatDecimal(s.openingPending, 1, 'COMMA', 2, 'POINT') : '-'}">
+                    <td class="num muted" data-label="Opening"
+                        th:text="${s.openingPending != null ? #numbers.formatDecimal(s.openingPending, 1, 'COMMA', 2, 'POINT') : '-'}"></td>
+
+                    <td class="num" data-label="Billed"
+                        th:text="${#numbers.formatDecimal(billed[s.id],1,'COMMA',2,'POINT')}"></td>
+
+                    <td class="num received" data-label="Received"
+                        th:text="${#numbers.formatDecimal(received[s.id],1,'COMMA',2,'POINT')}"></td>
+
+                    <td sec:authorize="hasRole('ADMIN')" class="num muted" data-label="Extra"
+                        th:text="${#numbers.formatDecimal(cut[s.id],1,'COMMA',2,'POINT')}"></td>
+
+                    <td class="num" data-label="Pcs ordered" th:text="${orderedPieces[s.id]}"></td>
+                    <td class="num" data-label="Pcs received" th:text="${receivedPieces[s.id]}"></td>
+                    <td class="num" data-label="Pcs pending">
+                        <span class="al-pill" th:classappend="${pendingPieces[s.id] > 0} ? ' warn' : ' ok'"
+                              th:text="${pendingPieces[s.id]}"></span>
                     </td>
 
-                    <td class="num all-amount"
-                        th:text="${#numbers.formatDecimal(billed[s.id],1,'COMMA',2,'POINT')}">
+                    <td class="num al-balance-cell" data-label="Balance">
+                        <span class="al-balance" th:classappend="${balance[s.id].signum() > 0} ? ' due' : ' clear'"
+                              th:text="${#numbers.formatDecimal(balance[s.id],1,'COMMA',2,'POINT')}"></span>
                     </td>
 
-                    <td class="num all-received"
-                        th:text="${#numbers.formatDecimal(received[s.id],1,'COMMA',2,'POINT')}">
-                    </td>
-
-                    <td sec:authorize="hasRole('ADMIN')" class="num"
-                        th:text="${#numbers.formatDecimal(cut[s.id],1,'COMMA',2,'POINT')}">
-                    </td>
-
-                    <td class="num" th:text="${orderedPieces[s.id]}"></td>
-                    <td class="num" th:text="${receivedPieces[s.id]}"></td>
-                    <td class="num"
-                        th:classappend="${pendingPieces[s.id] > 0} ? 'due' : 'clear'"
-                        th:text="${pendingPieces[s.id]}"></td>
-
-                    <td class="num"
-                        th:classappend="${balance[s.id].signum() > 0} ? 'due' : 'clear'"
-                        th:text="${#numbers.formatDecimal(balance[s.id],1,'COMMA',2,'POINT')}">
-                    </td>
-
-                    <td class="all-shop-actions">
-
-                        <a class="btn small primary-action"
-                           th:href="@{/ledger/shop/{id}(id=${s.id})}">
-                            Open Ledger
-                        </a>
-
-                        <a class="btn small gray"
-                           th:href="@{/ledger/add(shopId=${s.id})}">
-                            + Entry
-                        </a>
-
+                    <td class="act al-actions-cell">
+                        <div class="al-actions">
+                            <a class="al-btn al-btn-soft" th:href="@{/ledger/shop/{id}(id=${s.id})}">View ledger</a>
+                            <a class="al-btn al-btn-primary" th:href="@{/ledger/add(shopId=${s.id})}">
+                                <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                Entry
+                            </a>
+                        </div>
                     </td>
 
                 </tr>
 
                 </tbody>
-
             </table>
-
         </div>
 
-        <!-- Pagination -->
-        <div class="all-pagination"
-             th:if="${totalPages > 1}">
+        <!-- Footer / pagination -->
+        <div class="al-footer" th:if="${totalItems > 0}">
 
-            <!-- Previous -->
-            <a th:if="${currentPage > 0}"
-               th:href="@{/ledger(page=${currentPage - 1}, size=${pageSize}, q=${q})}"
-               class="all-page-link">
-                &laquo; Previous
-            </a>
+            <div class="al-info">
+                Showing
+                <strong th:text="${currentPage * pageSize + 1}"></strong>–<strong th:text="${currentPage * pageSize + shopList.size()}"></strong>
+                of <strong th:text="${totalItems}"></strong> shops
+            </div>
 
-            <span th:unless="${currentPage > 0}"
-                  class="all-page-link disabled">
-                &laquo; Previous
-            </span>
+            <nav class="al-pager" th:if="${totalPages > 1}" aria-label="Pagination">
 
-            <!-- Page Numbers -->
-            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/ledger(page=${currentPage - 1}, size=${pageSize}, q=${q})}"
+                   class="al-page">&laquo; Previous</a>
+                <span th:unless="${currentPage > 0}" class="al-page disabled">&laquo; Previous</span>
 
-                <a th:if="${i == currentPage}"
-                   th:text="${i + 1}"
-                   class="all-page-link active"
-                   aria-current="page">
-                </a>
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a th:if="${i == currentPage}" th:text="${i + 1}" class="al-page active" aria-current="page"></a>
+                    <a th:unless="${i == currentPage}"
+                       th:href="@{/ledger(page=${i}, size=${pageSize}, q=${q})}"
+                       th:text="${i + 1}" class="al-page"></a>
+                </th:block>
 
-                <a th:unless="${i == currentPage}"
-                   th:href="@{/ledger(page=${i}, size=${pageSize}, q=${q})}"
-                   th:text="${i + 1}"
-                   class="all-page-link">
-                </a>
+                <a th:if="${currentPage < totalPages - 1}"
+                   th:href="@{/ledger(page=${currentPage + 1}, size=${pageSize}, q=${q})}"
+                   class="al-page">Next &raquo;</a>
+                <span th:unless="${currentPage < totalPages - 1}" class="al-page disabled">Next &raquo;</span>
 
-            </th:block>
-
-            <!-- Next -->
-            <a th:if="${currentPage < totalPages - 1}"
-               th:href="@{/ledger(page=${currentPage + 1}, size=${pageSize}, q=${q})}"
-               class="all-page-link">
-                Next &raquo;
-            </a>
-
-            <span th:unless="${currentPage < totalPages - 1}"
-                  class="all-page-link disabled">
-                Next &raquo;
-            </span>
-
-        </div>
-
-        <!-- Pagination Information -->
-        <div class="all-pagination-info"
-             th:if="${totalItems > 0}">
-
-            Showing
-            <strong th:text="${currentPage * pageSize + 1}"></strong>
-
-            to
-
-            <strong th:text="${currentPage * pageSize + shopList.size()}"></strong>
-
-            of
-
-            <strong th:text="${totalItems}"></strong>
-
-            shops
-
+            </nav>
         </div>
 
     </section>
@@ -287,4 +202,304 @@
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org"-->
+<!--      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">-->
+
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+
+<!--    <title>All Shops Ledger - Azhar Ledger</title>-->
+
+<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+<!--</head>-->
+
+<!--<body>-->
+
+<!--<header th:replace="~{layout/nav :: nav('ledger')}"></header>-->
+
+<!--<main class="container all-ledger-page">-->
+
+<!--    &lt;!&ndash; Feedback messages &ndash;&gt;-->
+<!--    <div class="msg ok" th:if="${success}" th:text="${success}"></div>-->
+<!--    <div class="msg error" th:if="${fail}" th:text="${fail}"></div>-->
+
+<!--    &lt;!&ndash; Page Header &ndash;&gt;-->
+<!--    <section class="all-ledger-header">-->
+<!--        <div>-->
+<!--            <h2>All Shops Ledger</h2>-->
+<!--        </div>-->
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Search Section &ndash;&gt;-->
+<!--    <section class="all-ledger-filter">-->
+
+<!--        <div class="all-filter-heading">-->
+<!--            <div>-->
+<!--                <h3>Find a Shop Ledger</h3>-->
+<!--                <p>Search using one or more words from the shop name.</p>-->
+<!--            </div>-->
+
+<!--            <span class="all-filter-tag">SHOP LEDGER SEARCH</span>-->
+<!--        </div>-->
+
+<!--        <form th:action="@{/ledger}" method="get" class="all-shop-search-form">-->
+
+<!--            <div class="all-search-input-wrap">-->
+
+<!--                <span class="all-search-icon" aria-hidden="true">⌕</span>-->
+
+<!--                <input-->
+<!--                        id="q"-->
+<!--                        type="search"-->
+<!--                        name="q"-->
+<!--                        th:value="${q}"-->
+<!--                        placeholder="Enter shop name or keywords..."-->
+<!--                        autocomplete="off"-->
+<!--                        aria-label="Search shops">-->
+
+<!--            </div>-->
+
+<!--            <button type="submit" class="all-search-button">-->
+<!--                Search Shops Ledger-->
+<!--            </button>-->
+
+<!--            <a th:if="${q != null and !q.isEmpty()}"-->
+<!--               th:href="@{/ledger}"-->
+<!--               class="all-search-reset">-->
+<!--                Reset-->
+<!--            </a>-->
+
+<!--        </form>-->
+
+<!--&lt;!&ndash;        <div class="all-search-hint">&ndash;&gt;-->
+<!--&lt;!&ndash;            <span>Tip:</span> You can enter multiple words in any order.&ndash;&gt;-->
+<!--&lt;!&ndash;        </div>&ndash;&gt;-->
+
+<!--    </section>-->
+
+<!--    &lt;!&ndash; Shops Table &ndash;&gt;-->
+<!--    <section class="all-ledger-table-card">-->
+
+<!--        <div class="all-table-heading">-->
+
+<!--            <div>-->
+<!--                <h3>Shop Overview</h3>-->
+<!--                <p>Financial summary of all matching shops.</p>-->
+<!--            </div>-->
+
+<!--            <a th:href="@{/shop/add}" class="all-add-shop-btn">-->
+<!--                <span>+</span> Add Shop-->
+<!--            </a>-->
+
+<!--        </div>-->
+
+<!--        <div class="table-wrap all-ledger-table-wrap">-->
+
+<!--            <table class="ledger all-shops-table">-->
+
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th scope="col">Shop</th>-->
+<!--                    <th scope="col">Address</th>-->
+<!--                    <th scope="col" class="num">Opening Pending Amount</th>-->
+<!--                    <th scope="col" class="num">Billed</th>-->
+<!--                    <th scope="col" class="num">Received</th>-->
+<!--                    <th sec:authorize="hasRole('ADMIN')" scope="col" class="num">Extra</th>-->
+<!--                    <th scope="col" class="num">Pcs Ordered</th>-->
+<!--                    <th scope="col" class="num">Pcs Received</th>-->
+<!--                    <th scope="col" class="num">Pcs Pending</th>-->
+<!--                    <th scope="col" class="num">Balance</th>-->
+<!--                    <th scope="col" class="actions-col">Actions</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+
+<!--                <tbody>-->
+
+<!--                &lt;!&ndash; Empty State &ndash;&gt;-->
+<!--                <tr th:if="${#lists.isEmpty(shopList)}">-->
+
+<!--                    <td colspan="7" class="all-empty-state">-->
+
+<!--                        <div class="all-empty-content"-->
+<!--                             th:if="${q != null and !q.isEmpty()}">-->
+
+<!--                            <div class="all-empty-icon">⌕</div>-->
+
+<!--                            <strong>No shops match your search</strong>-->
+
+<!--                            <span th:text="|Nothing found for “${q}”.|"></span>-->
+
+<!--                            <a class="btn small gray"-->
+<!--                               th:href="@{/ledger}">-->
+<!--                                Clear Search-->
+<!--                            </a>-->
+
+<!--                        </div>-->
+
+<!--                        <div class="all-empty-content"-->
+<!--                             th:unless="${q != null and !q.isEmpty()}">-->
+
+<!--                            <div class="all-empty-icon">⌂</div>-->
+
+<!--                            <strong>No shops available</strong>-->
+
+<!--                            <span>-->
+<!--                                Add your first shop to start tracking sales and payments.-->
+<!--                            </span>-->
+
+<!--                            <a class="btn small" th:href="@{/shop/add}">-->
+<!--                                Add Your First Shop-->
+<!--                            </a>-->
+
+<!--                        </div>-->
+
+<!--                    </td>-->
+
+<!--                </tr>-->
+
+<!--                &lt;!&ndash; Shop Rows &ndash;&gt;-->
+<!--                <tr th:each="s : ${shopList}">-->
+
+<!--                    <td class="all-shop-name" th:text="${s.name}"></td>-->
+
+<!--                    <td class="all-shop-address"-->
+<!--                        th:text="${s.address != null and !#strings.isEmpty(s.address) ? s.address : '-'}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num shop-pending"-->
+<!--                        style="color: #b71c1c;"-->
+<!--                        th:text="${s.openingPending != null ? #numbers.formatDecimal(s.openingPending, 1, 'COMMA', 2, 'POINT') : '-'}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num all-amount"-->
+<!--                        th:text="${#numbers.formatDecimal(billed[s.id],1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num all-received"-->
+<!--                        th:text="${#numbers.formatDecimal(received[s.id],1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td sec:authorize="hasRole('ADMIN')" class="num"-->
+<!--                        th:text="${#numbers.formatDecimal(cut[s.id],1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="num" th:text="${orderedPieces[s.id]}"></td>-->
+<!--                    <td class="num" th:text="${receivedPieces[s.id]}"></td>-->
+<!--                    <td class="num"-->
+<!--                        th:classappend="${pendingPieces[s.id] > 0} ? 'due' : 'clear'"-->
+<!--                        th:text="${pendingPieces[s.id]}"></td>-->
+
+<!--                    <td class="num"-->
+<!--                        th:classappend="${balance[s.id].signum() > 0} ? 'due' : 'clear'"-->
+<!--                        th:text="${#numbers.formatDecimal(balance[s.id],1,'COMMA',2,'POINT')}">-->
+<!--                    </td>-->
+
+<!--                    <td class="all-shop-actions">-->
+
+<!--                        <a class="btn small primary-action"-->
+<!--                           th:href="@{/ledger/shop/{id}(id=${s.id})}">-->
+<!--                            Open Ledger-->
+<!--                        </a>-->
+
+<!--                        <a class="btn small gray"-->
+<!--                           th:href="@{/ledger/add(shopId=${s.id})}">-->
+<!--                            + Entry-->
+<!--                        </a>-->
+
+<!--                    </td>-->
+
+<!--                </tr>-->
+
+<!--                </tbody>-->
+
+<!--            </table>-->
+
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Pagination &ndash;&gt;-->
+<!--        <div class="all-pagination"-->
+<!--             th:if="${totalPages > 1}">-->
+
+<!--            &lt;!&ndash; Previous &ndash;&gt;-->
+<!--            <a th:if="${currentPage > 0}"-->
+<!--               th:href="@{/ledger(page=${currentPage - 1}, size=${pageSize}, q=${q})}"-->
+<!--               class="all-page-link">-->
+<!--                &laquo; Previous-->
+<!--            </a>-->
+
+<!--            <span th:unless="${currentPage > 0}"-->
+<!--                  class="all-page-link disabled">-->
+<!--                &laquo; Previous-->
+<!--            </span>-->
+
+<!--            &lt;!&ndash; Page Numbers &ndash;&gt;-->
+<!--            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">-->
+
+<!--                <a th:if="${i == currentPage}"-->
+<!--                   th:text="${i + 1}"-->
+<!--                   class="all-page-link active"-->
+<!--                   aria-current="page">-->
+<!--                </a>-->
+
+<!--                <a th:unless="${i == currentPage}"-->
+<!--                   th:href="@{/ledger(page=${i}, size=${pageSize}, q=${q})}"-->
+<!--                   th:text="${i + 1}"-->
+<!--                   class="all-page-link">-->
+<!--                </a>-->
+
+<!--            </th:block>-->
+
+<!--            &lt;!&ndash; Next &ndash;&gt;-->
+<!--            <a th:if="${currentPage < totalPages - 1}"-->
+<!--               th:href="@{/ledger(page=${currentPage + 1}, size=${pageSize}, q=${q})}"-->
+<!--               class="all-page-link">-->
+<!--                Next &raquo;-->
+<!--            </a>-->
+
+<!--            <span th:unless="${currentPage < totalPages - 1}"-->
+<!--                  class="all-page-link disabled">-->
+<!--                Next &raquo;-->
+<!--            </span>-->
+
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Pagination Information &ndash;&gt;-->
+<!--        <div class="all-pagination-info"-->
+<!--             th:if="${totalItems > 0}">-->
+
+<!--            Showing-->
+<!--            <strong th:text="${currentPage * pageSize + 1}"></strong>-->
+
+<!--            to-->
+
+<!--            <strong th:text="${currentPage * pageSize + shopList.size()}"></strong>-->
+
+<!--            of-->
+
+<!--            <strong th:text="${totalItems}"></strong>-->
+
+<!--            shops-->
+
+<!--        </div>-->
+
+<!--    </section>-->
+
+<!--</main>-->
+
+<!--</body>-->
+<!--</html>-->
 
