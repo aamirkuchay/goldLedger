@@ -96,10 +96,10 @@
         </div>
 
         <div class="db-figure db-side" sec:authorize="hasRole('ADMIN')">
-            <span class="db-label">Personal cut</span>
+            <span class="db-label">Extra</span>
             <strong class="db-amount db-small"
                     th:text="${#numbers.formatDecimal(daybook.cut,1,'COMMA',2,'POINT')}">0.00</strong>
-            <span class="db-note">Cut &times; pieces</span>
+            <span class="db-note">Total Extra today</span>
         </div>
 
 

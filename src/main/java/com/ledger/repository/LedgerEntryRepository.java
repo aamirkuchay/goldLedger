@@ -218,14 +218,14 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 
     /** [billed, received, cut, entryCount, orderedPieces, receivedPieces] */
     @Query("select coalesce(sum(e.subtotal), 0), coalesce(sum(e.paymentReceived), 0), " +
-            "coalesce(sum(e.personalCut * e.pieceQuantity), 0), count(e), " +
+            "coalesce(sum(e.personalCut), 0), count(e), " +
             "coalesce(sum(e.pieceQuantity), 0), coalesce(sum(e.piecesReceived), 0) " +
             "from LedgerEntry e where e.entryDate between :fromDate and :toDate")
     List<Object[]> summaryBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
 
     /** [shopId, billed, received, cut, orderedPieces, receivedPieces] */
-    @Query("select e.shop.id, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut * e.pieceQuantity), " +
+    @Query("select e.shop.id, sum(e.subtotal), sum(e.paymentReceived), sum(e.personalCut), " +
             "sum(e.pieceQuantity), sum(e.piecesReceived) " +
             "from LedgerEntry e where e.entryDate between :fromDate and :toDate group by e.shop.id")
     List<Object[]> shopTotalsBetween(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
