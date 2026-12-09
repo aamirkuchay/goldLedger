@@ -1,355 +1,55 @@
 /* =====================================================================
-   Daybook  (static/css/daybook.css)
-   Loaded after style.css. Everything is scoped to .daybook-page, except
+   Daybook  (static/css/daybook.css)  - redesign
+   Loaded after style.css. Scoped to .daybook-page, except
    .daybook-tile which is the link tile used on other pages.
    ===================================================================== */
 
 .daybook-page {
-    --db-ink: #172033;
-    --db-ink-2: #3b465c;
-    --db-muted: #6b7690;
-    --db-line: #e3e7ef;
-    --db-line-strong: #cfd5e2;
-    --db-paper: #ffffff;
-    --db-wash: #f6f8fb;
-    --db-accent: #4338ca;
-    --db-in: #0f7a4d;          /* money / pieces coming in */
-    --db-in-bg: #e6f5ee;
-    --db-due: #b42318;         /* outstanding */
-    --db-due-bg: #fdecea;
-    --db-radius: 12px;
+    --ink: #1b2430;
+    --ink-2: #4a5565;
+    --ink-3: #7b8696;
+    --line: #e6e9ee;
+    --line-soft: #f0f2f5;
+    --bg: #f5f7f9;
+    --brand: #2c5f7c;
+    --brand-ink: #1f4a63;
+    --brand-tint: #eaf2f7;
+    --due: #b0463c;
+    --due-tint: #fbefed;
+    --ok: #2f7a5a;
+    --ok-tint: #e9f5ef;
+    --shadow: 0 1px 2px rgba(20,30,45,.04), 0 4px 16px rgba(20,30,45,.04);
 
     display: flex;
     flex-direction: column;
     gap: 20px;
-    color: var(--db-ink);
+    padding-top: 28px;
+    padding-bottom: 56px;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
 }
 
-.daybook-page * { box-sizing: border-box; }
+.daybook-page *,
+.daybook-page *::before,
+.daybook-page *::after { box-sizing: border-box; }
 
-/* ---------- Header ---------- */
-.db-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 24px;
-}
-
-.db-title h2 {
-    margin: 0 0 4px;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 750;
-    letter-spacing: -0.025em;
-}
-
-.db-date {
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--db-muted);
-    font-size: .95rem;
-}
-
-.db-badge {
-    background: var(--db-accent);
-    color: #fff;
-    font-size: .74rem;
-    font-weight: 650;
-    padding: 2px 10px;
-    border-radius: 999px;
+.daybook-page h1, .daybook-page h2, .daybook-page p, .daybook-page dl, .daybook-page dt, .daybook-page dd,
+.daybook-page input, .daybook-page button, .daybook-page table, .daybook-page th, .daybook-page td,
+.daybook-page a, .daybook-page span, .daybook-page strong, .daybook-page label {
+    font-family: inherit;
+    font-style: normal;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
 .daybook-page :is(a, button, input):focus-visible {
-    outline: 3px solid rgba(67, 56, 202, .35);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
+    border-radius: 6px;
 }
 
-/* ---------- Day toolbar (one horizontal row) ---------- */
-.daybook-page .db-picker {
-    display: flex;
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    position: relative;
-}
-
-/* joined control: previous | date | next */
-.db-seg {
-    display: inline-flex;
-    align-items: stretch;
-    height: 38px;
-    background: var(--db-paper);
-    border: 1px solid var(--db-line-strong);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.daybook-page .db-seg input[type="date"] {
-    width: auto;
-    height: 100%;
-    margin: 0;
-    padding: 0 .75rem;
-    font: inherit;
-    font-size: .92rem;
-    color: var(--db-ink);
-    background: transparent;
-    border: 0;
-    border-left: 1px solid var(--db-line);
-    border-right: 1px solid var(--db-line);
-    border-radius: 0;
-    box-shadow: none;
-}
-
-.db-seg-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    color: var(--db-ink-2);
-    font-size: 1.35rem;
-    line-height: 1;
-    text-decoration: none;
-}
-
-.db-seg-btn:hover { background: var(--db-wash); }
-
-.db-today,
-.daybook-page .db-print {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    width: auto;
-    height: 38px;
-    margin: 0;
-    padding: 0 14px;
-    font: inherit;
-    font-size: .9rem;
-    font-weight: 600;
-    color: var(--db-ink-2);
-    background: var(--db-paper);
-    border: 1px solid var(--db-line-strong);
-    border-radius: 8px;
-    box-shadow: none;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.db-today:hover,
-.daybook-page .db-print:hover { background: var(--db-wash); }
-
-.db-today.is-current {
-    color: var(--db-accent);
-    background: #eef0fd;
-    border-color: #c7cbf3;
-    pointer-events: none;
-}
-
-.db-divider {
-    width: 1px;
-    height: 24px;
-    background: var(--db-line-strong);
-}
-
-/* ---------- Day sheet: billed - received = balance ---------- */
-.db-sheet {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr auto 1.15fr .7fr;
-    align-items: center;
-    column-gap: clamp(12px, 2.4vw, 28px);
-    background: var(--db-paper);
-    border: 1px solid var(--db-line);
-    border-radius: var(--db-radius);
-    padding: clamp(20px, 3vw, 30px);
-    box-shadow: 0 1px 2px rgba(23, 32, 51, .04);
-}
-
-.db-figure {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
-.db-label {
-    font-size: .85rem;
-    font-weight: 600;
-    color: var(--db-muted);
-}
-
-.db-amount {
-    font-size: clamp(1.45rem, 2.8vw, 2.15rem);
-    font-weight: 750;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-}
-
-.db-amount.db-small { font-size: clamp(1.15rem, 2vw, 1.5rem); color: var(--db-ink-2); }
-
-.db-note { font-size: .82rem; color: var(--db-muted); }
-
-.db-op {
-    font-size: 1.6rem;
-    font-weight: 300;
-    color: var(--db-line-strong);
-    user-select: none;
-}
-
-.db-result {
-    background: var(--db-wash);
-    border-radius: 10px;
-    padding: 14px 16px;
-}
-
-.db-side {
-    padding-left: clamp(12px, 2.4vw, 28px);
-    border-left: 1px solid var(--db-line);
-}
-
-.db-in { color: var(--db-in); }
-.db-due { color: var(--db-due); }
-.db-clear { color: var(--db-in); }
-
-/* ---------- Cards ---------- */
-.db-card {
-    background: var(--db-paper);
-    border: 1px solid var(--db-line);
-    border-radius: var(--db-radius);
-    padding: clamp(18px, 2.6vw, 26px);
-    box-shadow: 0 1px 2px rgba(23, 32, 51, .04);
-}
-
-.db-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 16px;
-    margin-bottom: 16px;
-}
-
-.db-card-head h3 {
-    margin: 0;
-    font-size: 1.08rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-}
-
-.db-muted { color: var(--db-muted); font-size: .86rem; }
-
-/* ---------- Piece fulfilment ---------- */
-.db-progress {
-    height: 10px;
-    background: var(--db-due-bg);
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.db-progress-bar {
-    display: block;
-    height: 100%;
-    background: var(--db-in);
-    border-radius: 999px;
-}
-
-.db-pieces {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin: 18px 0 0;
-}
-
-.db-pieces dt { font-size: .85rem; font-weight: 600; color: var(--db-muted); }
-
-.db-pieces dd {
-    margin: 2px 0 0;
-    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Tables ---------- */
-.db-table-wrap { overflow-x: auto; }
-
-.db-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: .93rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.db-table th,
-.db-table td {
-    padding: 11px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--db-line);
-    white-space: nowrap;
-}
-
-.db-table thead th {
-    font-size: .82rem;
-    font-weight: 650;
-    color: var(--db-muted);
-    background: var(--db-wash);
-    border-bottom: 1px solid var(--db-line-strong);
-}
-
-.db-table .num { text-align: right; }
-
-.db-table tbody tr:hover { background: #fafbfd; }
-
-.db-name { font-weight: 600; white-space: normal; }
-
-.db-table tfoot th,
-.db-table tfoot td {
-    font-weight: 750;
-    border-top: 2px solid var(--db-line-strong);
-    border-bottom: 0;
-    background: var(--db-wash);
-}
-
-.db-pill {
-    display: inline-block;
-    min-width: 34px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    text-align: center;
-    font-weight: 650;
-    background: var(--db-in-bg);
-    color: var(--db-in);
-}
-
-.db-pill-due { background: var(--db-due-bg); color: var(--db-due); }
-
-.db-action-col { text-align: right; width: 1%; }
-
-.db-open {
-    color: var(--db-accent);
-    font-size: .88rem;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.db-open:hover { text-decoration: underline; }
-
-.db-empty {
-    text-align: center;
-    padding: 34px 12px !important;
-    color: var(--db-muted);
-    white-space: normal !important;
-}
-
-.db-empty strong { display: block; color: var(--db-ink); margin-bottom: 4px; }
-.db-empty span { display: block; margin-bottom: 14px; }
-
-/* visually hidden, still read by screen readers */
-.db-sr {
+.daybook-page .db-sr {
     position: absolute;
     width: 1px; height: 1px;
     margin: -1px; padding: 0;
@@ -359,41 +59,408 @@
     border: 0;
 }
 
-/* ---------- Tablet / phone ---------- */
-@media (max-width: 900px) {
-    .db-sheet {
-        grid-template-columns: 1fr 1fr;
-        row-gap: 18px;
-    }
-    .db-op { display: none; }
-    .db-result { grid-column: 1 / -1; }
-    .db-side {
-        grid-column: 1 / -1;
-        padding-left: 0;
-        border-left: 0;
-        border-top: 1px solid var(--db-line);
-        padding-top: 16px;
-    }
+/* ---------- Header ---------- */
+.daybook-page .db-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+}
+.daybook-page .db-title h1 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -.02em;
+}
+.daybook-page .db-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--ink-2);
+}
+.daybook-page .db-badge {
+    padding: 2px 10px;
+    border-radius: 99px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
 }
 
-@media (max-width: 760px) {
-    .db-header { flex-wrap: wrap; }
+/* ---------- Toolbar ---------- */
+.daybook-page .db-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.daybook-page .db-seg {
+    display: inline-flex;
+    align-items: stretch;
+    height: 42px;
+    background: #fff;
+    border: 1px solid #d9dfe7;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+.daybook-page .db-seg input[type="date"] {
+    width: auto;
+    height: 100%;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 14px;
+    color: var(--ink);
+}
+.daybook-page .db-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: background-color .15s;
+}
+.daybook-page .db-seg-btn:hover { background: var(--bg); color: var(--ink); }
+
+.daybook-page .db-today,
+.daybook-page .db-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: auto;
+    height: 42px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid #d9dfe7;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+.daybook-page .db-today:hover,
+.daybook-page .db-print:hover { background: var(--bg); color: var(--ink); }
+.daybook-page .db-today.is-current {
+    background: var(--brand-tint);
+    border-color: #c5d9e5;
+    color: var(--brand-ink);
+    pointer-events: none;
+}
+
+/* ---------- KPI cards ---------- */
+.daybook-page .db-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+.daybook-page .db-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+.daybook-page .db-label { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.daybook-page .db-amount {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height: 1.1;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.daybook-page .db-note { font-size: 13px; color: var(--ink-3); }
+
+.daybook-page .db-kpi-result { border-left: 4px solid var(--ok); background: linear-gradient(180deg, var(--ok-tint), #fff 85%); }
+.daybook-page .db-kpi-result.is-due { border-left-color: var(--due); background: linear-gradient(180deg, var(--due-tint), #fff 85%); }
+
+.daybook-page .db-in { color: var(--ok); }
+.daybook-page .db-due { color: var(--due); }
+.daybook-page .db-clear { color: var(--ok); }
+
+/* ---------- Cards ---------- */
+.daybook-page .db-split {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1.8fr);
+    gap: 20px;
+    align-items: start;
+}
+.daybook-page .db-card {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.daybook-page .db-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+}
+.daybook-page .db-card-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.daybook-page .db-muted { font-size: 13px; color: var(--ink-3); }
+.daybook-page .db-chip {
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: var(--ok-tint);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ---------- Pieces ---------- */
+.daybook-page .db-progress {
+    height: 10px;
+    margin: 22px 22px 0;
+    border-radius: 99px;
+    background: var(--line-soft);
+    overflow: hidden;
+}
+.daybook-page .db-progress-bar { display: block; height: 100%; border-radius: 99px; background: var(--ok); }
+
+.daybook-page .db-pieces {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 20px 22px 24px;
+}
+.daybook-page .db-pieces dt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--ink-3);
+}
+.daybook-page .db-dot { width: 8px; height: 8px; border-radius: 50%; background: #c3cad4; display: inline-block; }
+.daybook-page .db-dot.in { background: var(--ok); }
+.daybook-page .db-dot.due { background: var(--due); }
+.daybook-page .db-pieces dd {
+    margin: 6px 0 0;
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 650;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tables ---------- */
+.daybook-page .db-table-wrap { overflow-x: auto; }
+
+.daybook-page .db-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.daybook-page .db-shops { min-width: 900px; }
+
+.daybook-page .db-table th,
+.daybook-page .db-table td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+    white-space: nowrap;
+}
+.daybook-page .db-table thead th {
+    padding-top: 11px;
+    padding-bottom: 11px;
+    background: #f8fafb;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    vertical-align: bottom;
+}
+.daybook-page .db-table thead th.db-group {
+    text-align: center;
+    background: #f3f6f8;
+    color: var(--ink-2);
+}
+.daybook-page .db-groups th { padding-bottom: 7px; }
+.daybook-page .db-table .num { text-align: right; }
+.daybook-page .db-table thead th.num { text-align: right; }
+.daybook-page .db-table tbody td { color: var(--ink-2); background: #fff; transition: background-color .12s; }
+.daybook-page .db-table tbody tr:hover td { background: #f9fbfc; }
+.daybook-page .db-table tbody tr:last-child td { border-bottom: 0; }
+.daybook-page .db-table td::before { display: none; content: attr(data-label); }
+
+.daybook-page .db-name { color: var(--ink); font-weight: 600; white-space: normal; }
+
+.daybook-page .db-table tfoot th,
+.daybook-page .db-table tfoot td {
+    background: #f3f6f8;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    font-weight: 650;
+    color: var(--ink);
+}
+
+.daybook-page .db-pill {
+    display: inline-block;
+    min-width: 34px;
+    padding: 2px 10px;
+    border-radius: 99px;
+    background: var(--ok-tint);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+.daybook-page .db-pill-due { background: #fdf3e1; color: #a86a12; }
+
+.daybook-page .db-balance {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-weight: 650;
+}
+.daybook-page .db-balance.due { background: var(--due-tint); color: var(--due); }
+.daybook-page .db-balance.clear { background: var(--ok-tint); color: var(--ok); }
+
+.daybook-page .db-action-col { text-align: right !important; width: 1%; }
+.daybook-page .db-open {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    background: var(--brand-tint);
+    color: var(--brand-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s;
+}
+.daybook-page .db-open:hover { background: #d9e8f1; color: var(--brand-ink); text-decoration: none; }
+
+.daybook-page .db-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.daybook-page .db-btn:hover { background: var(--brand-ink); color: #fff; }
+
+.daybook-page .db-table tbody td.db-empty {
+    padding: 44px 16px;
+    text-align: center;
+    color: var(--ink-3);
+    white-space: normal;
+}
+.daybook-page .db-empty strong { display: block; margin-bottom: 6px; font-size: 16px; color: var(--ink); }
+.daybook-page .db-empty span { display: block; margin-bottom: 16px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+    .daybook-page .db-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+    .daybook-page .db-header { align-items: stretch; }
+    .daybook-page .db-title h1 { font-size: 25px; }
+    .daybook-page .db-picker { width: 100%; flex-wrap: wrap; }
+    .daybook-page .db-seg { flex: 1 1 100%; }
+    .daybook-page .db-seg input[type="date"] { flex: 1 1 auto; }
+    .daybook-page .db-today, .daybook-page .db-print { flex: 1 1 0; justify-content: center; }
+
+    /* Shops table -> one card per shop */
+    .daybook-page .db-shops { min-width: 0; }
+    .daybook-page .db-shops,
+    .daybook-page .db-shops tbody,
+    .daybook-page .db-shops tfoot { display: block; width: 100%; }
+    .daybook-page .db-shops thead { display: none; }
+
+    .daybook-page .db-shops tbody tr:not(.db-empty-row),
+    .daybook-page .db-shops tfoot tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+    }
+    .daybook-page .db-shops tfoot tr { background: #f3f6f8; }
+    .daybook-page .db-shops tbody tr:hover td { background: #fff; }
+
+    .daybook-page .db-shops tbody td,
+    .daybook-page .db-shops tfoot td,
+    .daybook-page .db-shops tfoot th {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-width: 0;
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--line-soft);
+        border-top: 0;
+    }
+    .daybook-page .db-shops td::before {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-3);
+    }
+    .daybook-page .db-shops .num { text-align: left; }
+    .daybook-page .db-shops .db-cell-shop { grid-column: 1 / -1; font-size: 15px; background: #f8fafb !important; }
+    .daybook-page .db-shops tfoot .db-cell-shop { background: transparent !important; }
+    .daybook-page .db-shops .db-cell-shop::before { display: none; }
+    .daybook-page .db-shops td.db-cell-action { grid-column: 1 / -1; border-bottom: 0; }
+    .daybook-page .db-shops tfoot td.db-cell-action { display: none; }
+    .daybook-page .db-shops .db-open { width: 100%; justify-content: center; height: 40px; }
+
+    .daybook-page .db-shops tr.db-empty-row { display: block; }
+    .daybook-page .db-shops td.db-empty { display: block; }
+    .daybook-page .db-shops td.db-empty::before { display: none; }
 }
 
 @media (max-width: 520px) {
-    .db-sheet { grid-template-columns: 1fr; }
-    .daybook-page .db-picker { width: 100%; flex-wrap: wrap; }
-    .db-seg { flex: 1 1 100%; }
-    .daybook-page .db-seg input[type="date"] { flex: 1 1 auto; }
-    .db-divider { display: none; }
-    .db-today, .daybook-page .db-print { flex: 1 1 0; justify-content: center; }
+    .daybook-page .db-kpis { grid-template-columns: 1fr; }
+    .daybook-page .db-pieces { gap: 8px; }
 }
 
 /* ---------- Print ---------- */
 @media print {
     header, nav, .db-picker, .db-open, .db-action-col { display: none !important; }
-    .daybook-page { gap: 12px; }
-    .db-sheet, .db-card { box-shadow: none; break-inside: avoid; }
+    .daybook-page { gap: 12px; padding: 0; }
+    .db-kpi, .db-card { box-shadow: none; break-inside: avoid; }
+    .daybook-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .daybook-page .db-split { grid-template-columns: 1fr 1.6fr; }
 }
 
 /* =====================================================================
@@ -405,28 +472,19 @@
     gap: 12px;
     padding: 12px 18px;
     background: #fff;
-    border: 1px solid #cfd5e2;
-    border-left: 4px solid #4338ca;
+    border: 1px solid #e6e9ee;
+    border-left: 4px solid #2c5f7c;
     border-radius: 10px;
-    color: #172033;
+    color: #1b2430;
     text-decoration: none;
-    box-shadow: 0 1px 2px rgba(23, 32, 51, .05);
+    box-shadow: 0 1px 2px rgba(20, 30, 45, .05);
+    transition: background-color .15s;
 }
-
-.daybook-tile:hover { background: #f6f8fb; }
-
-.daybook-tile:focus-visible {
-    outline: 3px solid rgba(67, 56, 202, .35);
-    outline-offset: 2px;
-}
-
-.daybook-tile-title { display: block; font-weight: 700; font-size: .98rem; }
-.daybook-tile-sub { display: block; font-size: .8rem; color: #6b7690; }
+.daybook-tile:hover { background: #f5f7f9; }
+.daybook-tile:focus-visible { outline: 2px solid #2c5f7c; outline-offset: 2px; }
+.daybook-tile-title { display: block; font-weight: 650; font-size: .98rem; }
+.daybook-tile-sub { display: block; font-size: .8rem; color: #7b8696; }
 
 
 
 
-/* no Personal cut block (non-admin): use 5 columns so the row stays balanced */
-.db-sheet:not(:has(.db-side)) {
-    grid-template-columns: 1fr auto 1fr auto 1.15fr;
-}
